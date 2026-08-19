@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Goon Squad Ledger — League Record Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THE GOON SQUAD LEDGER — design system
+   Concept: a stadium at night (dark chrome/nav/hero) that opens
+   onto printed pages of the record book (warm stat-sheet cards).
+   Manager identity color runs through banners, chips, tables,
+   and the chart — color = identity throughout.
+   ============================================================ */
+
+:root{
+  /* --- base palette --- */
+  --bg:            #0c1210;
+  --bg-raised:     #121a17;
+  --bg-card:       #17211d;
+  --line:          #26332d;
+  --line-soft:     #1d2823;
+  --text:          #eef2ee;
+  --text-dim:      #9fada4;
+  --text-faint:    #6d7d73;
+
+  /* --- record-book "paper" surface (used for dense stat pages) --- */
+  --paper:         #f2ecda;
+  --paper-raised:  #fbf7ea;
+  --paper-line:    #d9cfae;
+  --paper-text:    #241f13;
+  --paper-text-dim:#6b6146;
+
+  /* --- accents --- */
+  --gold:          #d4af37;
+  --gold-bright:   #f0cb5c;
+  --turf:          #3f8f65;
+  --turf-bright:   #57b880;
+  --shame:         #9e3b3b;
+  --shame-bright:  #d3564f;
+
+  /* --- manager identity colors --- */
+  --m-aj:      #5d9ee8;
+  --m-cam:     #e8735d;
+  --m-colby:   #e8c15d;
+  --m-dylan:   #9d6ff0;
+  --m-matt:    #4fd6a7;
+  --m-parker:  #ef5fa1;
+  --m-pat:     #5dd6e8;
+  --m-will:    #a9b6a3;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+
+  --shadow-card: 0 2px 0 rgba(0,0,0,.25), 0 12px 28px -14px rgba(0,0,0,.6);
+  --shadow-paper: 0 1px 0 rgba(0,0,0,.08), 0 18px 30px -18px rgba(0,0,0,.45);
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 1200px 600px at 50% -10%, #182420 0%, var(--bg) 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+
+::selection{ background:var(--gold); color:#1a1408; }
+
+/* focus visibility */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--gold-bright);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+}
+
+h1,h2,h3,h4{ margin:0; font-family:'Oswald', sans-serif; font-weight:600; letter-spacing:.01em; }
+p{ margin:0; }
+.mono{ font-family:'JetBrains Mono', ui-monospace, monospace; }
+
+.display{
+  font-family:'Anton', sans-serif;
+  font-weight:400;
+  letter-spacing:.01em;
+  text-transform:uppercase;
+}
+
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+.wrap{ max-width:1180px; margin:0 auto; padding:0 24px; }
+.wrap-narrow{ max-width:1020px; margin:0 auto; padding:0 24px; }
+.wrap-wide{ max-width:1560px; margin:0 auto; padding:0 24px; }
+
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:rgba(12,18,16,.88);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1180px; margin:0 auto; padding:0 24px;
+  display:flex; align-items:center; gap:28px;
+  height:64px;
+}
+.brand{
+  display:flex; align-items:center; gap:10px;
+  font-family:'Oswald',sans-serif; font-weight:600; font-size:15px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--text);
+  white-space:nowrap;
+}
+.brand .mark{
+  width:30px; height:30px; border-radius:7px;
+  background:linear-gradient(155deg, var(--turf-bright), var(--turf) 60%, #1c3d2c);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Anton',sans-serif; font-size:15px; color:var(--gold-bright);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.4);
+}
+.brand .sub{ color:var(--text-faint); font-weight:400; font-size:11px; letter-spacing:.08em; }
+
+nav.tabs{
+  display:flex; gap:2px; overflow-x:auto; flex:1;
+  scrollbar-width:none;
+}
+nav.tabs::-webkit-scrollbar{ display:none; }
+nav.tabs button{
+  font-family:'Oswald',sans-serif;
+  background:none; border:none; color:var(--text-dim);
+  font-size:13.5px; letter-spacing:.05em; text-transform:uppercase;
+  padding:0 14px; height:64px; cursor:pointer;
+  position:relative; white-space:nowrap;
+  transition:color .15s ease;
+}
+nav.tabs button:hover{ color:var(--text); }
+nav.tabs button.active{ color:var(--gold-bright); }
+nav.tabs button.active::after{
+  content:''; position:absolute; left:14px; right:14px; bottom:0; height:2px;
+  background:var(--gold-bright); border-radius:2px 2px 0 0;
+}
+
+main{ padding:0 0 80px; }
+.view{ display:none; animation:fadein .35s ease; }
+.view.active{ display:block; }
+@keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+section.block{ padding:56px 0 0; }
+section.block:first-child{ padding-top:40px; }
+.block-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:20px; flex-wrap:wrap; }
+.block-head h2{ font-size:26px; color:var(--text); }
+.block-head .eyebrow{
+  display:block; font-family:'Oswald',sans-serif; font-size:11.5px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--turf-bright); margin-bottom:6px; font-weight:600;
+}
+.block-note{ color:var(--text-dim); font-size:13.5px; max-width:60ch; }
+
+/* ============================================================
+   HERO / RAFTERS  (signature element)
+   ============================================================ */
+.hero{
+  position:relative;
+  padding:64px 0 40px;
+  border-bottom:1px solid var(--line);
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(0,0,0,.25) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0px, rgba(255,255,255,.015) 1px, transparent 1px, transparent 64px);
+  overflow:hidden;
+}
+.hero-kicker{
+  font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--text-faint); text-align:center; margin-bottom:10px;
+}
+.hero h1{
+  text-align:center; font-size:clamp(34px,5.2vw,58px); color:var(--text);
+  line-height:.98;
+}
+.hero h1 em{ font-style:normal; color:var(--gold-bright); }
+.hero-sub{ text-align:center; color:var(--text-dim); font-size:15px; margin:12px auto 0; max-width:56ch; }
+
+.rafters{
+  margin-top:56px;
+  display:flex; justify-content:center; align-items:flex-start;
+  gap:clamp(20px,5vw,64px);
+  position:relative;
+  padding-top:26px;
+}
+.rafters::before{
+  content:''; position:absolute; top:0; left:8%; right:8%; height:2px;
+  background:linear-gradient(90deg, transparent, #3a4740 10%, #3a4740 90%, transparent);
+}
+.banner{
+  display:flex; flex-direction:column; align-items:center;
+  cursor:default;
+}
+.banner .rope{ width:1px; height:22px; background:#3a4740; }
+.banner .flag{
+  width:clamp(96px,12vw,132px);
+  background:linear-gradient(165deg, #1e5a3c, #0e3120);
+  border:2px solid var(--gold);
+  border-radius:4px 4px 0 0;
+  padding:16px 9px 32px;
+  text-align:center;
+  box-shadow:var(--shadow-card);
+  position:relative;
+  transform:rotate(var(--tilt,0deg));
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);
+}
+.banner:hover .flag{ transform:rotate(0deg) translateY(-3px); }
+.banner .yr{
+  font-family:'Anton',sans-serif; font-size:clamp(15px,1.8vw,19px); letter-spacing:.02em;
+  color:var(--gold); margin-bottom:6px; line-height:1;
+}
+.banner .nm{
+  font-family:'Anton',sans-serif; font-size:clamp(16px,2vw,21px);
+  color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.35); line-height:1;
+  text-transform:uppercase;
+}
+.banner .rec{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:rgba(255,255,255,.9); margin-top:6px; }
+
+.at-a-glance{
+  display:grid; grid-template-columns:repeat(5,1fr); gap:1px;
+  background:var(--line); border:1px solid var(--line); border-radius:var(--radius-m);
+  overflow:hidden; margin-top:44px;
+}
+.aag-cell{ background:var(--bg-card); padding:18px 20px; }
+.aag-cell .lbl{ font-family:'Oswald',sans-serif; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); margin-bottom:8px; }
+.aag-cell .val{ font-family:'Anton',sans-serif; font-size:22px; color:var(--gold-bright); line-height:1; }
+.aag-cell .sub{ font-size:12px; color:var(--text-dim); margin-top:6px; }
+@media (max-width:980px){ .at-a-glance{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:480px){ .at-a-glance{ grid-template-columns:1fr; } }
+/* ============================================================
+   CHIPS / BADGES / IDENTITY
+   ============================================================ */
+.chip{
+  display:inline-flex; align-items:center; gap:7px;
+  font-family:'Oswald',sans-serif; font-weight:600; font-size:13px; letter-spacing:.02em;
+}
+.pill{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; border-radius:99px; font-size:11.5px;
+  font-family:'Oswald',sans-serif; letter-spacing:.04em; text-transform:uppercase; font-weight:600;
+  background:var(--bg-raised); border:1px solid var(--line); color:var(--text-dim);
+}
+.pill.gold{ color:#241a08; background:linear-gradient(155deg,var(--gold-bright),var(--gold)); border-color:transparent; }
+.pill.shame{ color:#2c0e0e; background:linear-gradient(155deg,var(--shame-bright),var(--shame)); border-color:transparent; }
+
+/* ============================================================
+   PAPER CARDS  (the "printed record-book page" surface)
+   ============================================================ */
+.paper{
+  background:
+    linear-gradient(180deg, var(--paper-raised), var(--paper) 40px);
+  color:var(--paper-text);
+  border-radius:var(--radius-l);
+  box-shadow:var(--shadow-paper);
+  border:1px solid var(--paper-line);
+  padding:26px 28px;
+  position:relative;
+}
+.paper::before{
+  content:''; position:absolute; inset:0; border-radius:var(--radius-l);
+  background-image:repeating-linear-gradient(180deg, rgba(0,0,0,.018) 0px, rgba(0,0,0,.018) 1px, transparent 1px, transparent 27px);
+  pointer-events:none;
+}
+.paper h3{ font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--paper-text-dim); margin-bottom:14px; font-weight:700; }
+.paper h3 .n{ color:var(--paper-text); font-weight:700;}
+
+/* generic dark card */
+.card{
+  background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-l);
+  padding:22px 24px; box-shadow:var(--shadow-card);
+}
+.card h3{ font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-faint); margin-bottom:14px; font-weight:700; }
+
+.grid{ display:grid; gap:16px; }
+.grid-2{ grid-template-columns:1fr 1fr; }
+.grid-3{ grid-template-columns:repeat(3,1fr); }
+.grid-4{ grid-template-columns:repeat(4,1fr); }
+.grid-5{ grid-template-columns:repeat(5,1fr); }
+@media (max-width:1040px){ .grid-5{ grid-template-columns:repeat(3,1fr); } }
+@media (max-width:900px){ .grid-3,.grid-4{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:620px){ .grid-2,.grid-3,.grid-4,.grid-5{ grid-template-columns:1fr; } }
+.stack > * + *{ margin-top:16px; }
+.section-divider{ border:none; border-top:1px solid var(--line); margin:4px 0; }
+.player-search-input{
+  width:100%; box-sizing:border-box; padding:10px 14px; margin-bottom:14px;
+  font-family:'Inter',sans-serif; font-size:14px; color:var(--paper-text);
+  background:var(--paper-raised); border:1px solid var(--paper-line); border-radius:8px;
+  outline:none; transition:border-color .15s ease;
+}
+.player-search-input:focus{ border-color:#1e5a3c; }
+.align-list{ display:grid; grid-template-columns:max-content 1fr; column-gap:10px; row-gap:3px; }
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table{ width:100%; border-collapse:collapse; font-size:13.5px; table-layout:auto; }
+table.stat th{
+  text-align:center; font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:.06em;
+  text-transform:uppercase; color:#fff; font-weight:700;
+  padding:9px 9px; background:#1e5a3c;
+}
+table.stat thead tr:first-child th:first-child{ border-top-left-radius:6px; }
+table.stat thead tr:first-child th:last-child{ border-top-right-radius:6px; }
+table.stat td{
+  padding:9px 9px; border-bottom:1px solid var(--paper-line);
+  font-family:'JetBrains Mono',monospace; font-size:13.5px; color:var(--paper-text);
+  text-align:center;
+}
+table.stat th + th{ border-left:1px solid rgba(255,255,255,.25); }
+table.stat td + td{ border-left:1px solid rgba(36,31,19,.22); }
+table.stat td.name{ font-family:'Inter',sans-serif; font-weight:600; font-size:14px; text-align:left; }
+table.stat td.name.center-name{ text-align:center; }
+table.stat td.left-col{ text-align:left; }
+table.stat td.yr-cell{ font-weight:700; color:#8a6a16; width:68px; }
+table.stat th.yr-th{ width:68px; }
+table.stat tr:last-child td{ border-bottom:none; }
+table.stat th.num, table.stat td.num{ white-space:nowrap; }
+table.stat tbody tr:nth-child(even) td{ background:rgba(36,31,19,.045); }
+table.stat tr.highlight td{ background:rgba(212,175,55,.14); }
+table.stat tr.mgr-row.clickable{ cursor:pointer; }
+table.stat tr.mgr-row:hover td{ background:rgba(0,0,0,.07); }
+
+/* dark-surface data tables (legacy — kept for any remaining usage) */
+table.dstat th{
+  text-align:center; font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:.06em;
+  text-transform:uppercase; color:#fff; font-weight:700;
+  padding:9px 10px; background:#1e5a3c;
+}
+table.dstat td{ padding:10px 10px; border-bottom:1px solid var(--line-soft); font-family:'JetBrains Mono',monospace; font-size:13.5px; color:var(--text); text-align:center; }
+table.dstat td.name{ font-family:'Inter',sans-serif; font-weight:600; font-size:14px; color:var(--text); text-align:left; }
+table.dstat th + th{ border-left:1px solid rgba(255,255,255,.25); }
+table.dstat td + td{ border-left:1px solid rgba(255,255,255,.14); }
+table.dstat th.num, table.dstat td.num{ white-space:nowrap; }
+table.dstat tr:last-child td{ border-bottom:none; }
+table.dstat tbody tr{ cursor:pointer; transition:background .12s ease; }
+table.dstat tbody tr:nth-child(even) td{ background:rgba(255,255,255,.028); }
+table.dstat tbody tr:hover td{ background:var(--bg-raised); }
+
+@media (max-width:480px){
+  table.stat th, table.dstat th{ padding-left:5px; padding-right:5px; font-size:9.5px; }
+  table.stat td, table.dstat td{ padding-left:5px; padding-right:5px; font-size:12px; }
+  table.stat td.name, table.dstat td.name{ font-size:12.5px; }
+}
+
+.rank{ font-family:'Anton',sans-serif; font-size:15px; color:var(--paper-text-dim); width:26px; display:inline-block; }
+.rank.g1{ color:var(--gold-bright); } .rank.g2{ color:#c8c8c8; } .rank.g3{ color:#cd8d54; }
+th.sortable{ cursor:pointer; user-select:none; }
+th.sortable:hover{ color:var(--gold-bright); }
+.sort-ind{ font-size:9px; margin-left:3px; opacity:.55; }
+.sort-ind.active{ opacity:1; color:var(--gold-bright); }
+
+/* ============================================================
+   RECORD ROWS (season records list)
+   ============================================================ */
+.record-row{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:11px 9px; border-bottom:1px solid var(--paper-line); }
+.record-row:last-child{ border-bottom:none; }
+.record-row:nth-child(even){ background:rgba(36,31,19,.045); }
+.record-row .rl{ font-size:13px; color:var(--paper-text-dim); }
+.record-row .rr{ text-align:right; }
+.record-row .rr .v{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; color:var(--paper-text); }
+.record-row .rr .w{ font-size:11.5px; color:var(--paper-text-dim); display:block; }
+
+/* ============================================================
+   PLAYOFF BRACKET
+   ============================================================ */
+.bracket-round-label{ font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin-bottom:10px; text-align:center; }
+.bracket-tree{ display:flex; gap:24px; align-items:center; }
+.bracket-tree-col{ flex:1; min-width:0; }
+.semis-matches{ display:flex; flex-direction:column; gap:18px; position:relative; padding-right:22px; }
+.semis-matches::after{
+  content:''; position:absolute; top:14%; bottom:14%; right:0; width:16px;
+  border-top:2px solid var(--line); border-right:2px solid var(--line); border-bottom:2px solid var(--line);
+  border-radius:0 8px 8px 0;
+}
+.final-col{ display:flex; flex-direction:column; justify-content:center; }
+.bracket-placement{ max-width:280px; margin:20px auto 0; }
+.matchup{ background:var(--bg-raised); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.matchup.champ{ border-color:var(--gold); box-shadow:0 0 0 1px rgba(212,175,55,.3); }
+.matchup .row{ display:flex; justify-content:space-between; gap:8px; padding:9px 12px; font-size:13.5px; }
+.matchup .row + .row{ border-top:1px solid var(--line-soft); }
+.matchup .row.win{ background:rgba(212,175,55,.1); }
+.matchup .row.win .nm{ color:var(--gold-bright); font-weight:700; }
+.matchup .nm{ font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+.matchup .seed{ font-family:'JetBrains Mono',monospace; font-weight:400; color:var(--text-faint); font-size:.9em; }
+.matchup .row.win .seed{ color:inherit; opacity:.75; }
+.matchup .sc{ font-family:'JetBrains Mono',monospace; flex:none; }
+@media (max-width:640px){
+  .bracket-tree{ flex-direction:column; }
+  .semis-matches::after{ display:none; }
+  .semis-matches{ padding-right:0; }
+}
+
+/* ============================================================
+   YEAR SUBNAV (season tab)
+   ============================================================ */
+.year-tabs{ display:flex; gap:8px; margin:0 0 28px; }
+.year-tabs button{
+  font-family:'Anton',sans-serif; font-size:20px; letter-spacing:.02em;
+  background:var(--bg-card); border:1px solid var(--line); color:var(--text-dim);
+  padding:10px 22px; border-radius:10px; cursor:pointer; transition:.15s ease;
+}
+.year-tabs button:hover{ border-color:var(--turf-bright); color:var(--text); }
+.year-tabs button.active{ background:linear-gradient(155deg,var(--turf-bright),var(--turf)); color:#08160f; border-color:transparent; }
+
+.season-banner{
+  display:flex; align-items:center; gap:22px; padding:20px 24px;
+  background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-l);
+  margin-bottom:8px; flex-wrap:wrap;
+}
+.season-banner .champ-tag{ display:flex; align-items:center; gap:12px; }
+.season-banner .champ-tag .ico{ font-size:26px; }
+.season-banner .champ-tag .nm{ font-family:'Anton',sans-serif; font-size:19px; color:var(--gold-bright); }
+.season-banner .champ-tag .lbl{ font-family:'Oswald',sans-serif; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); }
+.season-banner .sep{ width:1px; height:34px; background:var(--line); }
+
+/* ============================================================
+   MANAGER CARDS
+   ============================================================ */
+.mgr-card{
+  background:var(--paper-raised); border:1px solid var(--paper-line); border-radius:var(--radius-l);
+  padding:0; overflow:hidden; cursor:pointer; transition:border-color .15s ease;
+  box-shadow:var(--shadow-paper);
+}
+.mgr-card:hover{ border-color:var(--gold); }
+.mgr-card .top{ padding:14px 16px 4px; }
+.mgr-card .head-row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+.mgr-card .nm{ font-family:'Anton',sans-serif; font-size:24px; color:var(--paper-text); text-transform:uppercase; }
+.mgr-card .trophy-case{
+  margin:0 0 12px; padding:10px 12px; background:#1e5a3c; border-radius:8px;
+  height:64px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-start;
+}
+.mgr-card .tc-label{ font-family:'Oswald',sans-serif; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#fff; margin-bottom:7px; font-weight:600; }
+.mgr-card .tc-banners{ display:flex; gap:6px; flex-wrap:wrap; }
+.mgr-card .tc-empty{ color:rgba(255,255,255,.75); font-size:12px; font-style:italic; }
+.mgr-card .mini-banner{
+  display:inline-flex; align-items:center; gap:6px;
+  background:linear-gradient(155deg,var(--gold-bright),var(--gold));
+  color:#241a08; padding:5px 10px 5px 7px; border-radius:5px;
+  font-family:'Oswald',sans-serif; font-weight:700; font-size:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.25);
+}
+.mgr-card .mini-banner .ico{ font-size:16px; line-height:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.mgr-card .snapshot{
+  margin:0 0 12px; padding:10px 12px; background:var(--paper); border:1px solid var(--paper-line); border-radius:8px;
+}
+.mgr-card .snap-text{ font-size:12.5px; line-height:1.5; color:var(--paper-text-dim); }
+.mgr-card .stat-list{ display:grid; grid-template-columns:170px 1fr; }
+.mgr-card .expand-hint{ text-align:center; padding:7px; font-size:11px; color:var(--paper-text-dim); border-top:1px solid var(--paper-line); font-family:'Oswald',sans-serif; letter-spacing:.06em; text-transform:uppercase; margin-top:6px; }
+.mgr-card .detail{ display:none; padding:0 16px 16px; border-top:1px solid var(--paper-line); margin-top:2px; padding-top:12px; }
+.mgr-card.open .detail{ display:block; }
+.mgr-card.open .expand-hint{ display:none; }
+.mgr-card .drow{ display:contents; }
+.mgr-card .drow .k{
+  color:var(--paper-text); font-weight:700; white-space:nowrap; text-align:left;
+  padding:7px 12px 7px 0; border-right:1px solid var(--paper-line); border-bottom:1.5px solid rgba(36,31,19,.16);
+  font-size:12.5px;
+}
+.mgr-card .drow .v{
+  font-family:'JetBrains Mono',monospace; color:var(--paper-text); font-weight:600; white-space:nowrap; text-align:left;
+  padding:7px 0 7px 12px; border-bottom:1.5px solid rgba(36,31,19,.16);
+  font-size:12.5px;
+}
+.mgr-card .drow:nth-of-type(even) .k, .mgr-card .drow:nth-of-type(even) .v{ background:rgba(36,31,19,.045); }
+.mgr-card .drow:last-of-type .k, .mgr-card .drow:last-of-type .v{ border-bottom:none; }
+.mgr-card .h2h-title{
+  font-family:'Oswald',sans-serif; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--paper-text-dim);
+  text-align:center; margin:0 0 10px; border-top:1.5px solid rgba(36,31,19,.16); padding-top:12px;
+}
+.h2h-grid{ display:grid; grid-template-columns:auto auto; justify-content:center; gap:4px 10px; font-size:12.3px; }
+.h2h-grid .opp{ color:var(--paper-text-dim); text-align:center; }
+.h2h-grid .rec{ font-family:'JetBrains Mono',monospace; text-align:center; color:var(--paper-text); }
+
+.mgr-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+@media (max-width:980px){ .mgr-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .mgr-grid{ grid-template-columns:1fr; } }
+
+/* ============================================================
+   WALL OF SHAME
+   ============================================================ */
+.shame-hero{
+  text-align:center; padding:52px 0 36px;
+  background:radial-gradient(ellipse 800px 300px at 50% 0%, rgba(158,59,59,.18), transparent 70%);
+  border-bottom:1px solid var(--line);
+}
+.shame-hero .eyebrow{ color:var(--shame-bright); }
+.shame-hero h1{ font-size:clamp(30px,4.6vw,48px); }
+.shame-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:36px; }
+@media (max-width:820px){ .shame-cards{ grid-template-columns:1fr; } }
+.shame-card{
+  background:linear-gradient(180deg, #1c1414, var(--bg-card));
+  border:1px solid #3a2323; border-radius:var(--radius-l); padding:24px;
+  text-align:center; position:relative;
+}
+.shame-card .yr{ font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.12em; color:var(--shame-bright); text-transform:uppercase; }
+.shame-card .nm{ font-family:'Anton',sans-serif; font-size:30px; color:var(--text); margin:8px 0 6px; text-transform:uppercase; }
+.shame-card .rec{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-dim); }
+.shame-card .badge{ display:inline-block; margin-top:12px; }
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.footnote{ color:var(--text-faint); font-size:12px; text-align:center; padding:40px 0 10px; }
+canvas{ max-width:100%; }
+.two-col{ display:grid; grid-template-columns:1.3fr 1fr; gap:20px; align-items:start; }
+@media (max-width:900px){ .two-col{ grid-template-columns:1fr; } }
+.award-card{ display:flex; gap:14px; align-items:flex-start; }
+.award-card .ico{ font-size:22px; flex:none; }
+.award-card .nm{ font-weight:700; font-size:14.5px; }
+.award-card .meta{ font-size:12px; color:var(--text-dim); margin-top:2px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">GS</span> The Goon Squad Ledger <span class="sub">&nbsp;/ League Record Book</span></div>
+    <nav class="tabs">
+      <button data-view="home" class="active">Home</button>
+      <button data-view="seasons">Seasons</button>
+      <button data-view="alltime">All-Time</button>
+      <button data-view="shame">Wall of Shame</button>
+      <button data-view="managers">Managers</button>
+      <button data-view="players">Players</button>
+    </nav>
+  </div>
+</div>
+
+<main>
+  <div id="view-home" class="view active"></div>
+
+  <div id="view-seasons" class="view">
+    <div class="wrap-narrow">
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Pick a year</span><h2>Season Record Books</h2></div></div>
+        <div class="year-tabs" id="year-tabs"></div>
+      </section>
+    </div>
+    <div id="season-content"></div>
+  </div>
+
+  <div id="view-alltime" class="view"></div>
+  <div id="view-shame" class="view"></div>
+  <div id="view-managers" class="view"></div>
+  <div id="view-players" class="view"></div>
+</main>
+
+<div class="footnote">Built from the league's own record book &amp; weekly stat sheets. Every number ties back to those spreadsheets — holler if something looks off.</div>
+
+<script>
+const DATA = {"managers":["AJ","Cam","Colby","Dylan","Matt","Parker","Pat","Will"],"years":[2023,2024,2025],"seasons":{"2023":{"regularSeason":[{"place":"1st","name":"Cam","record":"11-3","winPct":0.786,"pf":1942.62,"pa":1654.24,"diff":288.3799999999999,"ppg":138.75857142857143},{"place":"2nd","name":"Pat","record":"9-5","winPct":0.643,"pf":1804.66,"pa":1674.18,"diff":130.48000000000002,"ppg":128.90428571428572},{"place":"3rd","name":"Parker","record":"9-5","winPct":0.643,"pf":1682.38,"pa":1715.44,"diff":-33.059999999999945,"ppg":120.17},{"place":"4th","name":"Colby","record":"8-6","winPct":0.571,"pf":1731.14,"pa":1715.68,"diff":15.460000000000036,"ppg":123.65285714285714},{"place":"5th","name":"AJ","record":"7-7","winPct":0.5,"pf":1736.32,"pa":1743.38,"diff":-7.060000000000173,"ppg":124.02285714285713},{"place":"6th","name":"Will","record":"6-8","winPct":0.429,"pf":1733.92,"pa":1689.34,"diff":44.580000000000155,"ppg":123.85142857142857},{"place":"7th","name":"Dylan","record":"5-9","winPct":0.357,"pf":1584.1,"pa":1703.14,"diff":-119.04000000000019,"ppg":113.14999999999999},{"place":"8th","name":"Matt","record":"1-13","winPct":0.071,"pf":1528.48,"pa":1848.22,"diff":-319.74,"ppg":109.17714285714285}],"seasonRecords":[{"label":"Highest Point Total (Game)","value":193.02,"name":"Cam","week":4,"extra":null},{"label":"Lowest Point Total (Game)","value":64.82,"name":"Dylan","week":5,"extra":null},{"label":"Largest Margin of Victory","value":93.44,"name":"Cam","week":4,"extra":"Cam 193.02 - 99.58 Parker"},{"label":"Smallest Margin of Victory","value":1.38,"name":"Colby","week":6,"extra":"Colby 120.22 - 118.84 Pat"},{"label":"Highest Score to Lose","value":150.62,"name":"Matt","week":13,"extra":"Cam 153.02 - 150.62 Matt"},{"label":"Lowest Score to Win","value":107.26,"name":"Parker","week":1,"extra":"Parker 107.26 - 81.38 Dylan"},{"label":"Longest Winning Streak","value":"5 Wins","name":"Cam","week":null,"extra":null},{"label":"Longest Losing Streak","value":"13 Losses","name":"Matt","week":null,"extra":null},{"label":"Most Times Over 150pts","value":5,"name":"Cam","week":null,"extra":null},{"label":"Most Times Under 100pts","value":5,"name":"Matt","week":null,"extra":null}],"top5HighWeeks":[{"place":"1st","name":"Cam","points":193.02,"week":4,"against":"vs Parker"},{"place":"2nd","name":"AJ","points":169.2,"week":12,"against":"vs Matt"},{"place":"3rd","name":"Dylan","points":166.16,"week":7,"against":"vs Matt"},{"place":"4th","name":"Cam","points":164.28,"week":8,"against":"vs Will"},{"place":"5th","name":"Colby","points":160.68,"week":5,"against":"vs Parker"}],"top5LowWeeks":[{"place":"1st","name":"Dylan","points":64.82,"week":5,"against":"vs Will"},{"place":"2nd","name":"Cam","points":72.24,"week":5,"against":"vs Pat"},{"place":"3rd","name":"Matt","points":73.28,"week":7,"against":"vs Dylan"},{"place":"4th","name":"Dylan","points":77.1,"week":4,"against":"vs Colby"},{"place":"5th","name":"Dylan","points":81.38,"week":1,"against":"vs Parker"}],"playoffStandings":[{"place":"1st","name":"Cam","record":"2-0","winPct":1,"pf":614,"pa":490.8,"diff":123.19999999999999,"ppg":153.5},{"place":"2nd","name":"Parker","record":"1-1","winPct":0.5,"pf":498.24,"pa":532.7,"diff":-34.460000000000036,"ppg":124.56},{"place":"3rd","name":"Pat","record":"1-1","winPct":0.5,"pf":439.42,"pa":372.22,"diff":67.19999999999999,"ppg":109.855},{"place":"4th","name":"Colby","record":"0-2","winPct":0,"pf":364.78,"pa":520.72,"diff":-155.94000000000005,"ppg":91.195},{"place":"5th","name":"Matt","record":"2-0","winPct":1,"pf":521.64,"pa":460,"diff":61.639999999999986,"ppg":130.41},{"place":"6th","name":"Will","record":"1-1","winPct":0.5,"pf":493.36,"pa":466.6,"diff":26.75999999999999,"ppg":123.34},{"place":"7th","name":"Dylan","record":"1-1","winPct":0.5,"pf":439.06,"pa":451.28,"diff":-12.21999999999997,"ppg":109.765},{"place":"8th","name":"AJ","record":"0-2","winPct":0,"pf":396.24,"pa":472.42,"diff":-76.18,"ppg":99.06}],"playoffRecords":[{"label":"Highest Point Total (Game)","value":183.94,"name":"Cam","round":"Final","extra":null},{"label":"Lowest Point Total (Game)","value":91.44,"name":"Colby","round":"Semi-Final","extra":null}],"finalStandings":[{"place":"1st","name":"Cam","record":"11-3"},{"place":"2nd","name":"Parker","record":"9-5"},{"place":"3rd","name":"Pat","record":"9-5"},{"place":"4th","name":"Colby","record":"8-6"},{"place":"5th","name":"Matt","record":"1-13"},{"place":"6th","name":"Will","record":"6-8"},{"place":"7th","name":"Dylan","record":"5-9"},{"place":"8th","name":"AJ","record":"7-7"}],"topNonQBTotal":[{"place":"1st","name":"Ceedee Lamb","points":403.2,"team":"Cam"},{"place":"2nd","name":"Christian McCaffrey","points":391.3,"team":"Cam"},{"place":"3rd","name":"Tyreek Hill","points":376.4,"team":"Pat"},{"place":"4th","name":"Amon-Ra St. Brown","points":330.9,"team":"Parker"},{"place":"5th","name":"Puka Nacua","points":298.5,"team":"Pat"},{"place":"6th","name":"Breece Hall","points":290.5,"team":"Will"},{"place":"7th","name":"AJ Brown","points":289.6,"team":"Colby"},{"place":"8th","name":"DJ Moore","points":286.5,"team":"AJ"},{"place":"9th","name":"Mike Evans","points":282.5,"team":"Dylan"},{"place":"10th","name":"Travis Etienne","points":282.4,"team":"Will"}],"topNonQBPPG":[{"place":"1st","name":"Christian McCaffrey","average":24.46,"team":"Cam"},{"place":"2nd","name":"Ceedee Lamb","average":23.72,"team":"Cam"},{"place":"3rd","name":"Tyreek Hill","average":23.53,"team":"Pat"},{"place":"4th","name":"Keenan Allen","average":21.45,"team":"Cam"},{"place":"5th","name":"Kyren Williams","average":21.25,"team":"Matt"},{"place":"6th","name":"Amon-Ra St. Brown","average":20.68,"team":"Parker"},{"place":"7th","name":"Justin Jefferson","average":20.22,"team":"Pat"},{"place":"8th","name":"Alvin Kamara","average":17.9,"team":"AJ"},{"place":"9th","name":"Raheem Mostert","average":17.8,"team":"Colby"},{"place":"10th","name":"Puka Nacua","average":17.56,"team":"Pat"}],"topGameStarted":[{"place":"1st","name":"Ja'Marr Chase","points":52.2,"team":"Colby","vs":"vs Parker"},{"place":"2nd","name":"Christian McCaffrey","points":48.7,"team":"Cam","vs":"vs Parker"},{"place":"3rd","name":"Keenan Allen","points":45.46,"team":"Cam","vs":"vs Dylan"},{"place":"4th","name":"Tyreek Hill","points":44.5,"team":"Pat","vs":"vs AJ"},{"place":"5th","name":"Davante Adams","points":42.2,"team":"Will","vs":"vs Matt"}],"topGameBenched":[{"place":"1st","name":"DJ Moore","points":49,"team":"AJ","vs":"vs Matt"},{"place":"2nd","name":"Dak Prescott","points":37.86,"team":"Parker","vs":"vs Pat"},{"place":"3rd","name":"David Montgomery","points":34.1,"team":"Pat","vs":"vs Matt"},{"place":"4th","name":"Zack Moss","points":33.5,"team":"Matt","vs":"vs AJ"},{"place":"5th","name":"Brandon Aiyuk","points":32.9,"team":"AJ","vs":"vs Pat"}],"topQB":[{"place":"1st","name":"Josh Allen","points":392.64,"average":23.1,"team":"Will"},{"place":"2nd","name":"Jalen Hurts","points":356.82,"average":20.99,"team":"AJ"},{"place":"3rd","name":"Dak Prescott","points":342.84,"average":20.17,"team":"Parker"},{"place":"4th","name":"Lamar Jackson","points":331.22,"average":20.7,"team":"Cam"},{"place":"5th","name":"Jordan Love","points":319.06,"average":18.77,"team":"Cam"}],"topRB":[{"place":"1st","name":"Christian McCaffrey","points":391.3,"average":24.46,"team":"Cam"},{"place":"2nd","name":"Breece Hall","points":290.5,"average":17.09,"team":"Will"},{"place":"3rd","name":"Travis Etienne","points":282.4,"average":16.61,"team":"Will"},{"place":"4th","name":"Rachaad White","points":267.9,"average":15.76,"team":"Parker"},{"place":"5th","name":"Raheem Mostert","points":267.7,"average":17.85,"team":"Colby"}],"topWR":[{"place":"1st","name":"Ceedee Lamb","points":403.2,"average":23.72,"team":"Cam"},{"place":"2nd","name":"Tyreek Hill","points":376.4,"average":23.53,"team":"Pat"},{"place":"3rd","name":"Amon-Ra St. Brown","points":330.9,"average":20.68,"team":"Parker"},{"place":"4th","name":"Puka Nacua","points":298.5,"average":17.56,"team":"Pat"},{"place":"5th","name":"AJ Brown","points":289.6,"average":17.04,"team":"Colby"}],"topTE":[{"place":"1st","name":"Sam LaPorta","points":239.3,"average":14.08,"team":"Matt"},{"place":"2nd","name":"Evan Engram","points":230.3,"average":13.55,"team":"Will"},{"place":"3rd","name":"Travis Kelce","points":219.4,"average":14.63,"team":"Dylan"},{"place":"4th","name":"T.J. Hockenson","points":219,"average":14.6,"team":"Will"},{"place":"5th","name":"George Kittle","points":203.2,"average":12.7,"team":"Pat"}],"topDST":[{"place":"1st","name":"Cowboys","points":172,"average":10.12,"team":"Dylan"},{"place":"2nd","name":"Ravens","points":172,"average":10.12,"team":"Pat"},{"place":"3rd","name":"Browns","points":166,"average":9.76,"team":"Cam"},{"place":"4th","name":"Jets","points":159,"average":9.35,"team":"Cam"},{"place":"5th","name":"Bills","points":158,"average":9.29,"team":"Parker"}],"topK":[{"place":"1st","name":"Brandon Aubrey","points":180,"average":10.59,"team":"Matt"},{"place":"2nd","name":"Justin Tucker","points":155,"average":9.12,"team":"Will"},{"place":"3rd","name":"Jake Elliott","points":155,"average":9.12,"team":"Will"},{"place":"4th","name":"Cairo Santos","points":155,"average":9.12,"team":"Dylan"},{"place":"5th","name":"Harrison Butker","points":153,"average":9,"team":"Parker"}],"mostTop5Players":[{"place":"1st","name":"Will","number":7},{"place":"2nd","name":"Cam","number":4},{"place":"3rd","name":"Parker","number":4},{"place":"4th","name":"Pat","number":3},{"place":"5th","name":"Dylan","number":2},{"place":"6th","name":"Colby","number":2},{"place":"7th","name":"Matt","number":2},{"place":"8th","name":"AJ","number":1}],"allPro1st":[{"position":"QB","player":"Josh Allen","points":392.64,"ppg":23.1,"team":"Will"},{"position":"RB1","player":"Christian McCaffrey","points":391.3,"ppg":24.46,"team":"Cam"},{"position":"RB2","player":"Breece Hall","points":290.5,"ppg":17.09,"team":"Will"},{"position":"WR1","player":"Ceedee Lamb","points":403.2,"ppg":23.72,"team":"Cam"},{"position":"WR2","player":"Tyreek Hill","points":376.4,"ppg":23.53,"team":"Pat"},{"position":"TE","player":"Sam LaPorta","points":239.3,"ppg":14.08,"team":"Matt"},{"position":"FLEX","player":"Amon-Ra St. Brown","points":330.9,"ppg":20.68,"team":"Parker"},{"position":"D/ST","player":"Ravens","points":172,"ppg":10.12,"team":"Pat"},{"position":"K","player":"Brandon Aubrey","points":180,"ppg":10.59,"team":"Matt"}],"allPro2nd":[{"position":"QB","player":"Jalen Hurts","points":356.82,"ppg":20.99,"team":"AJ"},{"position":"RB1","player":"Travis Etienne","points":282.4,"ppg":16.61,"team":"Will"},{"position":"RB2","player":"Rachaad White","points":267.9,"ppg":15.76,"team":"Parker"},{"position":"WR1","player":"Puka Nacua","points":298.5,"ppg":17.56,"team":"Pat"},{"position":"WR2","player":"AJ Brown","points":289.6,"ppg":17.04,"team":"Colby"},{"position":"TE","player":"Evan Engram","points":230.3,"ppg":13.55,"team":"Will"},{"position":"FLEX","player":"Raheem Mostert","points":267.7,"ppg":17.85,"team":"Colby"},{"position":"D/ST","player":"Cowboys","points":172,"ppg":10.12,"team":"Dylan"},{"position":"K","player":"Justin Tucker","points":155,"ppg":9.12,"team":"Will"}],"mvp":{"player":"Christian McCaffrey","team":"Cam","points":391.3,"ppg":24.46,"position":"RB1"}},"2024":{"regularSeason":[{"place":"1st","name":"Dylan","record":"10-4","winPct":0.7142857142857143,"pf":1850.56,"pa":1683.04,"diff":167.51999999999998,"ppg":132.18285714285713},{"place":"2nd","name":"AJ","record":"8-6","winPct":0.5714285714285714,"pf":1880.56,"pa":1735.58,"diff":144.98000000000002,"ppg":134.32571428571427},{"place":"3rd","name":"Matt","record":"7-7","winPct":0.5,"pf":1893.62,"pa":1902.16,"diff":-8.540000000000191,"ppg":135.25857142857143},{"place":"4th","name":"Pat","record":"7-7","winPct":0.5,"pf":1761.92,"pa":1709.7,"diff":52.22000000000003,"ppg":125.85142857142857},{"place":"5th","name":"Cam","record":"7-7","winPct":0.5,"pf":1735.22,"pa":1849.42,"diff":-114.20000000000005,"ppg":123.94428571428571},{"place":"6th","name":"Will","record":"6-8","winPct":0.42857142857142855,"pf":1787.76,"pa":1907.48,"diff":-119.72000000000003,"ppg":127.69714285714285},{"place":"7th","name":"Colby","record":"6-8","winPct":0.42857142857142855,"pf":1745.92,"pa":1814.28,"diff":-68.3599999999999,"ppg":124.70857142857143},{"place":"8th","name":"Parker","record":"5-9","winPct":0.35714285714285715,"pf":1777.88,"pa":1831.36,"diff":-53.47999999999979,"ppg":126.99142857142859}],"seasonRecords":[{"label":"Highest Point Total (Game)","value":176.88,"name":"Dylan","week":14,"extra":"Dylan 176.88 - 109.02 Matt"},{"label":"Lowest Point Total (Game)","value":82.1,"name":"Colby","week":12,"extra":"Parker 136.76 - 82.1 Colby"},{"label":"Largest Margin of Victory","value":75.84,"name":"Dylan","week":12,"extra":"Dylan 171.00 - 95.16 Will"},{"label":"Smallest Margin of Victory","value":2.32,"name":"Cam","week":11,"extra":"Cam 141.48 - 139.16 Parker"},{"label":"Highest Score to Lose","value":150.9,"name":"Parker","week":8,"extra":"Dylan 159.00 - 150.90 Parker"},{"label":"Lowest Score to Win","value":107.86,"name":"AJ","week":1,"extra":"AJ 107.86 - 99.36 Pat"},{"label":"Longest Winning Streak","value":"5 Wins","name":"AJ","week":null,"extra":null},{"label":"Longest Losing Streak","value":"7 Losses","name":"Parker","week":null,"extra":null},{"label":"Most Times Over 150pts","value":5,"name":"Dylan & AJ","week":null,"extra":null},{"label":"Most Times Under 100pts","value":4,"name":"Pat","week":null,"extra":null}],"top5HighWeeks":[{"place":"1st","name":"Dylan","points":176.88,"week":14,"against":"vs Matt"},{"place":"2nd","name":"Dylan","points":171,"week":12,"against":"vs Will"},{"place":"3rd","name":"AJ","points":169.98,"week":5,"against":"vs Matt"},{"place":"4th","name":"AJ","points":169.84,"week":11,"against":"vs Will"},{"place":"5th","name":"Cam","points":167.52,"week":6,"against":"vs Matt"}],"top5LowWeeks":[{"place":"1st","name":"Colby","points":82.1,"week":12,"against":"vs Parker"},{"place":"2nd","name":"Will","points":91.7,"week":5,"against":"vs Dylan"},{"place":"3rd","name":"Parker","points":92.98,"week":3,"against":"vs Pat"},{"place":"4th","name":"Dylan","points":94.14,"week":4,"against":"vs Colby"},{"place":"5th","name":"Pat","points":94.3,"week":8,"against":"vs AJ"}],"playoffStandings":[{"place":"1st","name":"AJ","record":"2-0","winPct":1,"pf":327.42,"pa":258.03999999999996,"diff":69.38000000000005,"ppg":163.71},{"place":"2nd","name":"Dylan","record":"1-1","winPct":0.5,"pf":292.68,"pa":292.02,"diff":0.660000000000025,"ppg":146.34},{"place":"3rd","name":"Pat","record":"1-1","winPct":0.5,"pf":242.04,"pa":279.32,"diff":-37.28,"ppg":121.02},{"place":"4th","name":"Matt","record":"0-2","winPct":0,"pf":244.68,"pa":277.44,"diff":-32.75999999999999,"ppg":122.34},{"place":"5th","name":"Will","record":"2-0","winPct":1,"pf":297.74,"pa":281.46000000000004,"diff":16.279999999999973,"ppg":148.87},{"place":"6th","name":"Colby","record":"1-1","winPct":0.5,"pf":326.74,"pa":245.42,"diff":81.32000000000002,"ppg":163.37},{"place":"7th","name":"Cam","record":"1-1","winPct":0.5,"pf":288.02,"pa":283.6,"diff":4.419999999999959,"ppg":144.01},{"place":"8th","name":"Parker","record":"0-2","winPct":0,"pf":231.28,"pa":333.3,"diff":-102.02000000000001,"ppg":115.64}],"playoffRecords":[{"label":"Highest Point Total (Game)","value":188.18,"name":"AJ","round":"Champ","extra":"AJ 188.18 - 127.34 Dylan"},{"label":"Lowest Point Total (Game)","value":98.88,"name":"Parker","round":" Rnd 1","extra":"Colby 187.28 - 98.88 Parker"}],"finalStandings":[{"place":"1st","name":"AJ","record":"8-6"},{"place":"2nd","name":"Dylan","record":"10-4"},{"place":"3rd","name":"Pat","record":"7-7"},{"place":"4th","name":"Matt","record":"7-7"},{"place":"5th","name":"Will","record":"6-8"},{"place":"6th","name":"Colby","record":"6-8"},{"place":"7th","name":"Cam","record":"7-7"},{"place":"8th","name":"Parker","record":"5-9"}],"topNonQBTotal":[{"place":"1st","name":"Ja'Marr Chase","points":377.4,"team":"Pat"},{"place":"2nd","name":"Saquon Barkley","points":365.3,"team":"AJ"},{"place":"3rd","name":"Jahmyr Gibbs","points":320.9,"team":"Parker"},{"place":"4th","name":"Bijan Robinson","points":314.4,"team":"Matt"},{"place":"5th","name":"Derrick Henry","points":314.3,"team":"AJ"},{"place":"6th","name":"Justin Jefferson","points":309.08,"team":"Will"},{"place":"7th","name":"Amon-Ra St. Brown","points":302.48,"team":"AJ"},{"place":"8th","name":"Josh Jacobs","points":284.5,"team":"Dylan"},{"place":"9th","name":"Devon Achane","points":282.8,"team":"Cam"},{"place":"10th","name":"Kyren Williams","points":276.1,"team":"Colby"}],"topNonQBPPG":[{"place":"1st","name":"Ja'Marr Chase","average":23.59,"team":"Pat"},{"place":"2nd","name":"Saquon Barkley","average":22.83,"team":"AJ"},{"place":"3rd","name":"Jahmyr Gibbs","average":20.06,"team":"Parker"},{"place":"4th","name":"Chris Godwin","average":19.69,"team":"Parker"},{"place":"5th","name":"Bijan Robinson","average":19.65,"team":"Matt"},{"place":"6th","name":"Derrick Henry","average":19.64,"team":"AJ"},{"place":"7th","name":"Tee Higgins","average":19.35,"team":"Will"},{"place":"8th","name":"Justin Jefferson","average":19.32,"team":"Will"},{"place":"9th","name":"Alvin Kamara","average":19.16,"team":"Parker"},{"place":"10th","name":"Amon-Ra St. Brown","average":18.91,"team":"AJ"}],"topGameStarted":[{"place":"1st","name":"Ja'Marr Chase","points":55.4,"team":"Pat","vs":"vs Parker"},{"place":"2nd","name":"Josh Allen","points":51.9,"team":"Colby","vs":"vs Cam"},{"place":"3rd","name":"Saquon Barkley","points":46.2,"team":"AJ","vs":"vs Matt"},{"place":"4th","name":"Ja'Marr Chase","points":45.1,"team":"Pat","vs":"vs Will"},{"place":"5th","name":"Alvin Kamara","points":45,"team":"Parker","vs":"vs Matt"}],"topGameBenched":[{"place":"1st","name":"J. Jennings","points":46.5,"team":"Cam","vs":"vs Dylan"},{"place":"2nd","name":"Jerry Jeudy","points":40.5,"team":"Dylan","vs":"vs AJ"},{"place":"3rd","name":"Jaxon Smith-Njigba","points":37,"team":"Parker","vs":"vs Matt"},{"place":"4th","name":"Jared Goff","points":34.6,"team":"AJ","vs":"vs Will"},{"place":"5th","name":"Jayden Reed","points":33.1,"team":"Matt","vs":"vs Colby"}],"topQB":[{"place":"1st","name":"Lamar Jackson","points":408.4,"average":25.53,"team":"Matt"},{"place":"2nd","name":"Josh Allen","points":379.04,"average":23.69,"team":"Colby"},{"place":"3rd","name":"Joe Burrow","points":359.84,"average":22.49,"team":"AJ"},{"place":"4th","name":"Jayden Daniels","points":352.6,"average":22.04,"team":"Dylan"},{"place":"5th","name":"Baker Mayfield","points":344.16,"average":21.51,"team":"Will"}],"topRB":[{"place":"1st","name":"Saquon Barkley","points":365.3,"average":22.83,"team":"AJ"},{"place":"2nd","name":"Jahmyr Gibbs","points":320.9,"average":20.06,"team":"Parker"},{"place":"3rd","name":"Bijan Robinson","points":314.4,"average":19.65,"team":"Matt"},{"place":"4th","name":"Derrick Henry","points":314.3,"average":19.64,"team":"AJ"},{"place":"5th","name":"Josh Jacobs","points":284.5,"average":17.78,"team":"Dylan"}],"topWR":[{"place":"1st","name":"Ja'Marr Chase","points":377.4,"average":23.59,"team":"Pat"},{"place":"2nd","name":"Justin Jefferson","points":309.08,"average":19.32,"team":"Will"},{"place":"3rd","name":"Amon-Ra St. Brown","points":302.48,"average":18.91,"team":"AJ"},{"place":"4th","name":"Brian Thomas Jr","points":266.7,"average":16.67,"team":"AJ"},{"place":"5th","name":"Ceedee Lamb","points":263.4,"average":17.56,"team":"Dylan"}],"topTE":[{"place":"1st","name":"Brock Bowers","points":247.7,"average":15.48,"team":"Will"},{"place":"2nd","name":"George Kittle","points":231.9,"average":16.56,"team":"Colby"},{"place":"3rd","name":"Trey McBride","points":230.3,"average":15.35,"team":"Dylan"},{"place":"4th","name":"Jonnu Smith","points":203.7,"average":12.73,"team":"Matt"},{"place":"5th","name":"Travis Kelce","points":195.4,"average":12.21,"team":"Parker"}],"topDST":[{"place":"1st","name":"Broncos","points":151,"average":9.44,"team":"Matt"},{"place":"2nd","name":"Vikings","points":148,"average":9.25,"team":"Pat"},{"place":"3rd","name":"Packers","points":133,"average":8.31,"team":"Matt"},{"place":"4th","name":"Eagles","points":131,"average":8.19,"team":"Colby"},{"place":"5th","name":"Texans","points":128,"average":8,"team":"Will"}],"topK":[{"place":"1st","name":"Chris Boswell","points":181,"average":11.31,"team":"Parker"},{"place":"2nd","name":"Brandon Aubrey","points":173,"average":10.81,"team":"Dylan"},{"place":"3rd","name":"Cameron Dicker","points":162,"average":10.13,"team":"Matt"},{"place":"4th","name":"Kaimi Fairbairn","points":161,"average":10.06,"team":"Cam"},{"place":"5th","name":"Jason Sanders","points":154,"average":9.63,"team":"Pat"}],"mostTop5Players":[{"place":"1st","name":"AJ","number":5},{"place":"2nd","name":"Dylan","number":5},{"place":"3rd","name":"Matt","number":4},{"place":"4th","name":"Parker","number":3},{"place":"7th","name":"Will","number":3},{"place":"6th","name":"Pat","number":2},{"place":"8th","name":"Colby","number":2},{"place":"5th","name":"Cam","number":1}],"allPro1st":[{"position":"QB","player":"Josh Allen","points":303.62,"ppg":23.36,"team":"Colby"},{"position":"RB1","player":"Saquon Barkley","points":308,"ppg":23.69,"team":"AJ"},{"position":"RB2","player":"Derrick Henry","points":260.2,"ppg":20.02,"team":"AJ"},{"position":"WR1","player":"Ja'Marr Chase","points":317.4,"ppg":24.42,"team":"Pat"},{"position":"WR2","player":"Justin Jefferson","points":235.18,"ppg":18.09,"team":"Will"},{"position":"TE","player":"Brock Bowers","points":205.7,"ppg":15.82,"team":"Will"},{"position":"FLEX","player":"Ceedee Lamb","points":219.3,"ppg":16.87,"team":"Dylan"},{"position":"D/ST","player":"Broncos","points":127,"ppg":9.77,"team":"Matt"},{"position":"K","player":"Chris Boswell","points":162,"ppg":12.46,"team":"Parker"}],"allPro2nd":[{"position":"QB","player":"Lamar Jackson","points":322.4,"ppg":24.8,"team":"Matt"},{"position":"RB1","player":"Joe Mixon","points":219.1,"ppg":21.91,"team":"Dylan"},{"position":"RB2","player":"Bijan Robinson","points":249.8,"ppg":19.22,"team":"Matt"},{"position":"WR1","player":"Amon-Ra St. Brown","points":226.18,"ppg":17.4,"team":"AJ"},{"position":"WR2","player":"Chris Godwin","points":137.8,"ppg":19.69,"team":"Parker"},{"position":"TE","player":"George Kittle","points":184,"ppg":16.73,"team":"Colby"},{"position":"FLEX","player":"Josh Jacobs","points":231.3,"ppg":17.79,"team":"Dylan"},{"position":"D/ST","player":"Vikings","points":127,"ppg":9.77,"team":"Pat"},{"position":"K","player":"Brandon Aubrey","points":137,"ppg":10.54,"team":"Dylan"}],"mvp":{"player":"Saquon Barkley","team":"AJ","points":308,"ppg":23.69,"position":"RB1"}},"2025":{"regularSeason":[{"place":"1st","name":"Parker","record":"10-4","winPct":0.7142857142857143,"pf":1854.38,"pa":1728.86,"diff":125.52000000000021,"ppg":132.4557142857143},{"place":"2nd","name":"Pat","record":"9-5","winPct":0.6428571428571429,"pf":1934.6,"pa":1699.16,"diff":235.43999999999983,"ppg":138.18571428571428},{"place":"3rd","name":"Colby","record":"9-5","winPct":0.6428571428571429,"pf":1746.22,"pa":1804.56,"diff":-58.33999999999992,"ppg":124.73},{"place":"4th","name":"Matt","record":"8-6","winPct":0.5714285714285714,"pf":1786.92,"pa":1684.14,"diff":102.77999999999997,"ppg":127.63714285714286},{"place":"5th","name":"Dylan","record":"8-6","winPct":0.5714285714285714,"pf":1780.52,"pa":1682.06,"diff":98.46000000000004,"ppg":127.17999999999999},{"place":"6th","name":"Cam","record":"7-7","winPct":0.5,"pf":1726.38,"pa":1765.8,"diff":-39.419999999999845,"ppg":123.31285714285715},{"place":"7th","name":"AJ","record":"5-9","winPct":0.35714285714285715,"pf":1689.78,"pa":1730.38,"diff":-40.600000000000136,"ppg":120.69857142857143},{"place":"8th","name":"Will","record":"0-14","winPct":0,"pf":1375.68,"pa":1799.52,"diff":-423.8399999999999,"ppg":98.26285714285714}],"seasonRecords":[{"label":"Highest Point Total (Game)","value":182.3,"name":"Pat","week":10,"extra":"Pat 182.30 - 138.70 Parker"},{"label":"Lowest Point Total (Game)","value":62.9,"name":"Colby","week":14,"extra":"Cam 158.54 - 62.90 Colby"},{"label":"Largest Margin of Victory","value":95.64,"name":"Cam","week":14,"extra":"Cam 158.54 - 62.90 Colby"},{"label":"Smallest Margin of Victory","value":0.5,"name":"Dylan","week":2,"extra":"Dylan 151.64 - 151.14 Pat"},{"label":"Highest Score to Lose","value":151.14,"name":"Pat","week":2,"extra":"Dylan 151.64 - 151.14 Pat"},{"label":"Lowest Score to Win","value":98.7,"name":"Colby","week":2,"extra":"Colby 98.70 - 85.00 Will"},{"label":"Longest Winning Streak","value":"7 Wins","name":"Pat","week":null,"extra":null},{"label":"Longest Losing Streak","value":"14 Losses","name":"Will","week":null,"extra":null},{"label":"Most Times Over 150pts","value":4,"name":"Parker & Matt","week":null,"extra":null},{"label":"Most Times Under 100pts","value":9,"name":"Will","week":null,"extra":null}],"top5HighWeeks":[{"place":"1st","name":"Pat","points":182.3,"week":10,"against":"Parker"},{"place":"2nd","name":"Pat","points":172.02,"week":3,"against":"Parker"},{"place":"3rd","name":"Colby","points":166.14,"week":13,"against":"Pat"},{"place":"4th","name":"Cam","points":166.06,"week":1,"against":"Will"},{"place":"5th","name":"Parker","points":165.14,"week":4,"against":"Cam"}],"top5LowWeeks":[{"place":"1st","name":"Colby","points":62.9,"week":14,"against":"Cam"},{"place":"2nd","name":"Matt","points":69.9,"week":11,"against":"Pat"},{"place":"3rd","name":"Will","points":78.62,"week":9,"against":"Colby"},{"place":"4th","name":"AJ","points":78.94,"week":13,"against":"Dylan"},{"place":"5th","name":"Matt","points":79.7,"week":14,"against":"Dylan"}],"playoffStandings":[{"place":"1st","name":"Parker","record":"2-0","winPct":1,"pf":379.15999999999997,"pa":260.06,"diff":119.09999999999997,"ppg":189.57999999999998},{"place":"2nd","name":"Pat","record":"1-1","winPct":0.5,"pf":297.22,"pa":324.68,"diff":-27.45999999999998,"ppg":148.61},{"place":"3rd","name":"Colby","record":"1-1","winPct":0.5,"pf":268.20000000000005,"pa":254.82,"diff":13.380000000000052,"ppg":134.10000000000002},{"place":"4th","name":"Matt","record":"0-2","winPct":0,"pf":217.66,"pa":322.68,"diff":-105.02000000000001,"ppg":108.83},{"place":"5th","name":"Dylan","record":"2-0","winPct":1,"pf":264.42,"pa":216.86,"diff":47.56,"ppg":132.21},{"place":"6th","name":"AJ","record":"1-1","winPct":0.5,"pf":230.54,"pa":207.54000000000002,"diff":22.99999999999997,"ppg":115.27},{"place":"7th","name":"Cam","record":"1-1","winPct":0.5,"pf":227.01999999999998,"pa":248.24,"diff":-21.220000000000027,"ppg":113.50999999999999},{"place":"8th","name":"Will","record":"0-2","winPct":0,"pf":191.36,"pa":240.7,"diff":-49.339999999999975,"ppg":95.68}],"playoffRecords":[{"label":"Highest Point Total (Game)","value":203.06,"name":"Parker","round":"Champ","extra":"Parker 203.06 - 130.72 Pat"},{"label":"Lowest Point Total (Game)","value":88.32,"name":"Matt","round":"3rd Place","extra":"Colby 146.58 - 88.32 Matt"}],"finalStandings":[{"place":"1st","name":"Parker","record":"10-4"},{"place":"2nd","name":"Pat","record":"9-5"},{"place":"3rd","name":"Colby","record":"9-5"},{"place":"4th","name":"Matt","record":"8-6"},{"place":"5th","name":"Dylan","record":"8-6"},{"place":"6th","name":"AJ","record":"5-9"},{"place":"7th","name":"Cam","record":"7-7"},{"place":"8th","name":"Will","record":"0-14"}],"topNonQBTotal":[{"place":"1st","name":"Christian McCaffrey","points":330.5,"team":"Pat"},{"place":"2nd","name":"Jonathan Taylor","points":313,"team":"Pat"},{"place":"3rd","name":"Jahmyr Gibbs","points":309.6,"team":"AJ"},{"place":"4th","name":"Jaxon Smith-Njigba","points":287.4,"team":"Cam"},{"place":"5th","name":"De'Von Achane","points":275.9,"team":"Parker"},{"place":"6th","name":"Bijan Robinson","points":263.3,"team":"Colby"},{"place":"7th","name":"Puka Nacua","points":258.9,"team":"Parker"},{"place":"8th","name":"George Pickens","points":245.9,"team":"Pat"},{"place":"9th","name":"James Cook III","points":240.5,"team":"Parker"},{"place":"10th","name":"Trey McBride","points":234.7,"team":"Dylan"}],"topNonQBPPG":[{"place":"1st","name":"Christian McCaffrey","average":25.42,"team":"Pat"},{"place":"2nd","name":"Jonathan Taylor","average":24.08,"team":"Pat"},{"place":"3rd","name":"Jahmyr Gibbs","average":23.85,"team":"AJ"},{"place":"4th","name":"Jaxon Smith-Njigba","average":22.11,"team":"Cam"},{"place":"5th","name":"Puka Nacua","average":21.58,"team":"Parker"},{"place":"6th","name":"De'Von Achane","average":21.22,"team":"Parker"},{"place":"7th","name":"Bijan Robinson","average":20.64,"team":"Colby"},{"place":"8th","name":"Rashee Rice","average":19.71,"team":"Matt"},{"place":"9th","name":"Drake London","average":19.67,"team":"Parker"},{"place":"10th","name":"George Pickens","average":18.92,"team":"Pat"}],"topGameStarted":[{"place":"1st","name":"Jahmyr Gibbs","points":55.4,"team":"AJ","vs":"vs Matt"},{"place":"2nd","name":"Jonathan Taylor","points":49.6,"team":"Pat","vs":"vs Parker"},{"place":"3rd","name":"Brock Bowers","points":43.3,"team":"AJ","vs":"vs Cam"},{"place":"4th","name":"De'von Achane","points":41.5,"team":"Parker","vs":"vs Pat"},{"place":"5th","name":"Christian McCaffrey","points":40.1,"team":"Pat","vs":"vs Will"}],"topGameBenched":[{"place":"1st","name":"Josh Allen","points":42.68,"team":"Cam","vs":"vs Parker"},{"place":"2nd","name":"Caleb Williams","points":38.7,"team":"Dylan","vs":"vs Pat"},{"place":"3rd","name":"George Pickens","points":33.4,"team":"Matt","vs":"vs Pat"},{"place":"4th","name":"Devonta Smith","points":33.3,"team":"Colby","vs":"vs Cam"},{"place":"5th","name":"T. Henderson","points":32.3,"team":"Matt","vs":"vs Pat"}],"topQB":[{"place":"1st","name":"Josh Allen","points":310.02,"average":23.85,"team":"Cam"},{"place":"2nd","name":"Patrick Mahomes","points":272.62,"average":20.97,"team":"Colby"},{"place":"3rd","name":"Drake Maye","points":259.58,"average":19.97,"team":"Cam"},{"place":"4th","name":"Dak Prescott","points":259.28,"average":19.94,"team":"Dylan"},{"place":"5th","name":"Matthew Stafford","points":259.16,"average":19.94,"team":"Colby"}],"topRB":[{"place":"1st","name":"Christian McCaffrey","points":330.5,"average":25.42,"team":"Pat"},{"place":"2nd","name":"Jonathan Taylor","points":313,"average":24.08,"team":"Pat"},{"place":"3rd","name":"Jahmyr Gibbs","points":309.6,"average":23.82,"team":"AJ"},{"place":"4th","name":"De'Von Achane","points":275.9,"average":21.22,"team":"Parker"},{"place":"5th","name":"Bijan Robinson","points":263.3,"average":20.64,"team":"Colby"}],"topWR":[{"place":"1st","name":"Jaxon Smith-Njigba","points":287.4,"average":22.11,"team":"Cam"},{"place":"2nd","name":"Puka Nacua","points":258.9,"average":21.58,"team":"Parker"},{"place":"3rd","name":"George Pickens","points":245.9,"average":18.92,"team":"Pat"},{"place":"4th","name":"Amon Ra St. Brown","points":233.5,"average":17.76,"team":"Dylan"},{"place":"5th","name":"Ja'Marr Chase","points":221.9,"average":18.49,"team":"Matt"}],"topTE":[{"place":"1st","name":"Trey McBride","points":234.7,"average":18.05,"team":"Dylan"},{"place":"2nd","name":"Jake Ferguson","points":170.5,"average":13.12,"team":"AJ"},{"place":"3rd","name":"Travis Kelce","points":164.8,"average":12.68,"team":"Colby"},{"place":"4th","name":"Tyler Warren","points":160.7,"average":12.36,"team":"Matt"},{"place":"5th","name":"Brock Bowers","points":153.1,"average":15.31,"team":"AJ"}],"topDST":[{"place":"1st","name":"Seahawks","points":159,"average":12.23,"team":"Pat"},{"place":"2nd","name":"Texans","points":135,"average":10.38,"team":"Parker"},{"place":"3rd","name":"Browns","points":111,"average":8.54,"team":"Dylan"},{"place":"4th","name":"Patriots","points":109,"average":8.38,"team":"FA"},{"place":"5th","name":"Broncos","points":107,"average":8.23,"team":"Matt"}],"topK":[{"place":"1st","name":"Jason Myers","points":153,"average":11.77,"team":"Pat"},{"place":"2nd","name":"Brandon Aubrey","points":145,"average":11.15,"team":"Dylan"},{"place":"3rd","name":"Cameron Dicker","points":139,"average":10.69,"team":"Matt"},{"place":"4th","name":"Kaimi Fairbairn","points":121,"average":11,"team":"FA"},{"place":"5th","name":"Chris Boswell","points":116,"average":8.92,"team":"Parker"}],"mostTop5Players":[{"place":"1st","name":"Dylan","number":5},{"place":"2nd","name":"Pat","number":5},{"place":"3rd","name":"Colby","number":4},{"place":"4th","name":"Parker","number":4},{"place":"5th","name":"Matt","number":4},{"place":"6th","name":"AJ","number":3},{"place":"7th","name":"Cam","number":3},{"place":"8th","name":"Will","number":0}],"allPro1st":[{"position":"QB","player":"Josh Allen","points":310.02,"ppg":23.85,"team":"Cam"},{"position":"RB1","player":"Jonathan Taylor","points":313,"ppg":24.08,"team":"Pat"},{"position":"RB2","player":"Christian McCaffrey","points":330.5,"ppg":25.42,"team":"Pat"},{"position":"WR1","player":"Jaxon Smith-Njigba","points":287.4,"ppg":22.11,"team":"Cam"},{"position":"WR2","player":"Puka Nacua","points":258.9,"ppg":21.58,"team":"Parker"},{"position":"TE","player":"Trey McBride","points":234.7,"ppg":18.05,"team":"Dylan"},{"position":"FLEX","player":"Jahmyr Gibbs","points":309.6,"ppg":23.85,"team":"AJ"},{"position":"D/ST","player":"Seahawks","points":159,"ppg":12.23,"team":"Pat"},{"position":"K","player":"Brandon Aubrey","points":145,"ppg":11.15,"team":"Dylan"}],"allPro2nd":[{"position":"QB","player":"Patrick Mahomes","points":272.62,"ppg":20.97,"team":"Colby"},{"position":"RB1","player":"De'Von Achane","points":275.9,"ppg":21.22,"team":"Parker"},{"position":"RB2","player":"Bijan Robinson","points":263.3,"ppg":20.64,"team":"Colby"},{"position":"WR1","player":"Ja'Marr Chase","points":221.9,"ppg":18.49,"team":"Matt"},{"position":"WR2","player":"George Pickens","points":245.9,"ppg":18.92,"team":"Pat"},{"position":"TE","player":"Tyler Warren","points":160.7,"ppg":12.36,"team":"Matt"},{"position":"FLEX","player":"Amon Ra St. Brown","points":233.5,"ppg":17.76,"team":"Dylan"},{"position":"D/ST","player":"Texans","points":135,"ppg":10.38,"team":"Parker"},{"position":"K","player":"Jason Myers","points":153,"ppg":11.77,"team":"Pat"}],"mvp":{"player":"Jonathan Taylor","team":"Pat","points":313,"ppg":24.08,"position":"RB1"}}},"playoffBrackets":{"2023":[{"round":"Semi's","roundLabel":"Semifinal","order":1,"teamA":"Cam","scoreA":300.72,"seedA":1,"teamB":"Colby","scoreB":221.24,"seedB":4,"winner":"Cam","bracketType":"championship"},{"round":"Semi's","roundLabel":"Semifinal","order":1,"teamA":"Pat","scoreA":219.42,"seedA":2,"teamB":"Parker","scoreB":228.68,"seedB":3,"winner":"Parker","bracketType":"championship"},{"round":"R1 W15","roundLabel":"Round 1","order":1,"teamA":"AJ","scoreA":198.46,"seedA":5,"teamB":"Will","scoreB":237.04,"seedB":6,"winner":"Will","bracketType":"toilet"},{"round":"R1 W15","roundLabel":"Round 1","order":1,"teamA":"Dylan","scoreA":203.68,"seedA":7,"teamB":"Matt","scoreB":253.5,"seedB":8,"winner":"Matt","bracketType":"toilet"},{"round":"Champ","roundLabel":"Championship","order":2,"teamA":"Cam","scoreA":313.28,"seedA":1,"teamB":"Parker","scoreB":269.56,"seedB":3,"winner":"Cam","bracketType":"championship"},{"round":"3rd Place","roundLabel":"3rd Place Game","order":2,"teamA":"Pat","scoreA":220,"seedA":2,"teamB":"Colby","scoreB":143.54,"seedB":4,"winner":"Pat","bracketType":"championship"},{"round":"Toilet Bowl Final","roundLabel":"Toilet Bowl Final","order":2,"teamA":"AJ","scoreA":197.78,"seedA":5,"teamB":"Dylan","scoreB":235.38,"seedB":7,"winner":"Dylan","bracketType":"toilet"},{"round":"5th Place Game","roundLabel":"5th Place Game","order":2,"teamA":"Will","scoreA":256.32,"seedA":6,"teamB":"Matt","scoreB":268.14,"seedB":8,"winner":"Matt","bracketType":"toilet"}],"2024":[{"round":"Semi's","roundLabel":"Semifinal","order":1,"teamA":"Dylan","scoreA":165.34,"seedA":1,"teamB":"Pat","scoreB":103.84,"seedB":4,"winner":"Dylan","bracketType":"championship"},{"round":"Semi's","roundLabel":"Semifinal","order":1,"teamA":"AJ","scoreA":139.24,"seedA":2,"teamB":"Matt","scoreB":130.7,"seedB":3,"winner":"AJ","bracketType":"championship"},{"round":"R1 W15","roundLabel":"Round 1","order":1,"teamA":"Cam","scoreA":142,"seedA":5,"teamB":"Will","scoreB":151.2,"seedB":6,"winner":"Will","bracketType":"toilet"},{"round":"R1 W15","roundLabel":"Round 1","order":1,"teamA":"Colby","scoreA":187.28,"seedA":7,"teamB":"Parker","scoreB":98.88,"seedB":8,"winner":"Colby","bracketType":"toilet"},{"round":"Champ","roundLabel":"Championship","order":2,"teamA":"Dylan","scoreA":127.34,"seedA":1,"teamB":"AJ","scoreB":188.18,"seedB":2,"winner":"AJ","bracketType":"championship"},{"round":"3rd Place","roundLabel":"3rd Place Game","order":2,"teamA":"Matt","scoreA":113.98,"seedA":3,"teamB":"Pat","scoreB":138.2,"seedB":4,"winner":"Pat","bracketType":"championship"},{"round":"Toilet Bowl Final","roundLabel":"Toilet Bowl Final","order":2,"teamA":"Cam","scoreA":146.02,"seedA":5,"teamB":"Parker","scoreB":132.4,"seedB":8,"winner":"Cam","bracketType":"toilet"},{"round":"5th Place Game","roundLabel":"5th Place Game","order":2,"teamA":"Will","scoreA":146.54,"seedA":6,"teamB":"Colby","scoreB":139.46,"seedB":7,"winner":"Will","bracketType":"toilet"}],"2025":[{"round":"Semi's","roundLabel":"Semifinal","order":1,"teamA":"Parker","scoreA":176.1,"seedA":1,"teamB":"Matt","scoreB":129.34,"seedB":4,"winner":"Parker","bracketType":"championship"},{"round":"Semi's","roundLabel":"Semifinal","order":1,"teamA":"Pat","scoreA":166.5,"seedA":2,"teamB":"Colby","scoreB":121.62,"seedB":3,"winner":"Pat","bracketType":"championship"},{"round":"R1 W15","roundLabel":"Round 1","order":1,"teamA":"Dylan","scoreA":152.66,"seedA":5,"teamB":"Cam","scoreB":105.42,"seedB":6,"winner":"Dylan","bracketType":"toilet"},{"round":"R1 W15","roundLabel":"Round 1","order":1,"teamA":"AJ","scoreA":119.1,"seedA":7,"teamB":"Will","scoreB":95.78,"seedB":8,"winner":"AJ","bracketType":"toilet"},{"round":"Champ","roundLabel":"Championship","order":2,"teamA":"Parker","scoreA":203.06,"seedA":1,"teamB":"Pat","scoreB":130.72,"seedB":2,"winner":"Parker","bracketType":"championship"},{"round":"3rd Place","roundLabel":"3rd Place Game","order":2,"teamA":"Colby","scoreA":146.58,"seedA":3,"teamB":"Matt","scoreB":88.32,"seedB":4,"winner":"Colby","bracketType":"championship"},{"round":"5th Place Game","roundLabel":"5th Place Game","order":2,"teamA":"Dylan","scoreA":111.76,"seedA":5,"teamB":"AJ","scoreB":111.44,"seedB":7,"winner":"Dylan","bracketType":"toilet"},{"round":"Toilet Bowl Final","roundLabel":"Toilet Bowl Final","order":2,"teamA":"Cam","scoreA":121.6,"seedA":6,"teamB":"Will","scoreB":95.58,"seedB":8,"winner":"Cam","bracketType":"toilet"}]},"allTimeTeamYear":[{"team":"AJ","year":2023,"gp":14,"wins":7,"losses":7,"winPct":0.5,"pf":1736,"pa":1743,"diff":-7,"high":169.2,"low":100.18,"playoffApp":0},{"team":"Cam","year":2023,"gp":14,"wins":11,"losses":3,"winPct":0.7857142857142857,"pf":1942.62,"pa":1654.24,"diff":288.3799999999999,"high":193.02,"low":72.24,"playoffApp":1},{"team":"Colby","year":2023,"gp":14,"wins":8,"losses":6,"winPct":0.5714285714285714,"pf":1731.14,"pa":1715.68,"diff":15.460000000000036,"high":160.36,"low":90.04,"playoffApp":1},{"team":"Dylan","year":2023,"gp":14,"wins":5,"losses":9,"winPct":0.35714285714285715,"pf":1584.1,"pa":1703.14,"diff":-119.04000000000019,"high":166.16,"low":64.82,"playoffApp":0},{"team":"Matt","year":2023,"gp":14,"wins":1,"losses":13,"winPct":0.07142857142857142,"pf":1528.48,"pa":1848.22,"diff":-319.74,"high":150.62,"low":73.28,"playoffApp":0},{"team":"Parker","year":2023,"gp":14,"wins":9,"losses":5,"winPct":0.6428571428571429,"pf":1682.38,"pa":1715.44,"diff":-33.059999999999945,"high":156.5,"low":99.36,"playoffApp":1},{"team":"Pat","year":2023,"gp":14,"wins":9,"losses":5,"winPct":0.6428571428571429,"pf":1804.66,"pa":1674.18,"diff":130.48000000000002,"high":149.7,"low":93,"playoffApp":1},{"team":"Will","year":2023,"gp":14,"wins":6,"losses":8,"winPct":0.42857142857142855,"pf":1733.92,"pa":1689.34,"diff":44.580000000000155,"high":149.86,"low":102.84,"playoffApp":0},{"team":"AJ","year":2024,"gp":14,"wins":8,"losses":6,"winPct":0.5714285714285714,"pf":1880.56,"pa":1735.58,"diff":144.98000000000002,"high":169.98,"low":103.86,"playoffApp":1},{"team":"Cam","year":2024,"gp":14,"wins":7,"losses":7,"winPct":0.5,"pf":1735.22,"pa":1849.42,"diff":-114.20000000000005,"high":167.52,"low":102.42,"playoffApp":0},{"team":"Colby","year":2024,"gp":14,"wins":6,"losses":8,"winPct":0.42857142857142855,"pf":1745.92,"pa":1814.28,"diff":-68.3599999999999,"high":166.38,"low":82.1,"playoffApp":0},{"team":"Dylan","year":2024,"gp":14,"wins":10,"losses":4,"winPct":0.7142857142857143,"pf":1850.56,"pa":1683.04,"diff":167.51999999999998,"high":176.88,"low":94.14,"playoffApp":1},{"team":"Matt","year":2024,"gp":14,"wins":7,"losses":7,"winPct":0.5,"pf":1893.62,"pa":1902.16,"diff":-8.540000000000191,"high":162.98,"low":109.02,"playoffApp":1},{"team":"Parker","year":2024,"gp":14,"wins":5,"losses":9,"winPct":0.35714285714285715,"pf":1777.88,"pa":1831.36,"diff":-53.47999999999979,"high":150.9,"low":92.98,"playoffApp":0},{"team":"Pat","year":2024,"gp":14,"wins":7,"losses":7,"winPct":0.5,"pf":1761.92,"pa":1709.7,"diff":52.22000000000003,"high":164.7,"low":94.3,"playoffApp":1},{"team":"Will","year":2024,"gp":14,"wins":6,"losses":8,"winPct":0.42857142857142855,"pf":1787.76,"pa":1907.48,"diff":-119.72000000000003,"high":152.82,"low":95.16,"playoffApp":0},{"team":"AJ","year":2025,"gp":14,"wins":5,"losses":9,"winPct":0.35714285714285715,"pf":1689.78,"pa":1730.38,"diff":-40.600000000000136,"high":149.42,"low":78.94,"playoffApp":0},{"team":"Cam","year":2025,"gp":14,"wins":7,"losses":7,"winPct":0.5,"pf":1726.38,"pa":1765.8,"diff":-39.419999999999845,"high":166.06,"low":86.32,"playoffApp":0},{"team":"Colby","year":2025,"gp":14,"wins":9,"losses":5,"winPct":0.6428571428571429,"pf":1746.22,"pa":1804.56,"diff":-58.33999999999992,"high":166.14,"low":62.9,"playoffApp":1},{"team":"Dylan","year":2025,"gp":14,"wins":8,"losses":6,"winPct":0.5714285714285714,"pf":1780.52,"pa":1682.06,"diff":98.46000000000004,"high":156.56,"low":91.44,"playoffApp":0},{"team":"Matt","year":2025,"gp":14,"wins":8,"losses":6,"winPct":0.5714285714285714,"pf":1786.82,"pa":1684.14,"diff":102.67999999999984,"high":165.12,"low":69.9,"playoffApp":1},{"team":"Parker","year":2025,"gp":14,"wins":10,"losses":4,"winPct":0.7142857142857143,"pf":1854.38,"pa":1728.86,"diff":125.52000000000021,"high":165.14,"low":108.04,"playoffApp":1},{"team":"Pat","year":2025,"gp":14,"wins":9,"losses":5,"winPct":0.6428571428571429,"pf":1934.6,"pa":1699.16,"diff":235.43999999999983,"high":182.3,"low":82.22,"playoffApp":1},{"team":"Will","year":2025,"gp":14,"wins":0,"losses":14,"winPct":0,"pf":1375.68,"pa":1799.52,"diff":-423.8399999999999,"high":126.48,"low":78.62,"playoffApp":0}],"managerProfiles":{"AJ":{"careerRegularSeason":{"wins":20,"losses":22,"pf":5306.24,"pa":5209.24,"games":42},"careerPlayoffs":{"wins":2,"losses":0,"pf":327.42,"pa":258.03999999999996,"games":2},"careerToiletBowl":{"wins":1,"losses":3,"pf":626.78,"pa":679.9599999999999,"games":4},"playoffAppearances":1,"toiletBowlAppearances":2,"championships":[2024],"runnerUps":[],"lastPlaceFinishes":[2023],"streaks":{"longestWinStreak":5,"longestLossStreak":6},"bestSeason":{"name":"AJ","year":2024,"wins":10,"losses":6,"winPct":0.625},"worstSeason":{"name":"AJ","year":2025,"wins":6,"losses":10,"winPct":0.375},"careerHigh":{"points":188.18,"week":"Champ","year":2024,"opponent":"Dylan"},"careerLow":{"points":78.94,"week":13,"year":2025,"opponent":"Dylan"},"careerOverall":{"wins":23,"losses":25,"pf":6260.44,"pa":6147.24,"games":48}},"Cam":{"careerRegularSeason":{"wins":25,"losses":17,"pf":5404.220000000001,"pa":5268.459999999998,"games":42},"careerPlayoffs":{"wins":2,"losses":0,"pf":614.0,"pa":490.8,"games":2},"careerToiletBowl":{"wins":2,"losses":2,"pf":515.04,"pa":531.84,"games":4},"playoffAppearances":1,"toiletBowlAppearances":2,"championships":[2023],"runnerUps":[],"lastPlaceFinishes":[],"streaks":{"longestWinStreak":5,"longestLossStreak":4},"bestSeason":{"name":"Cam","year":2023,"wins":13,"losses":3,"winPct":0.8125},"worstSeason":{"name":"Cam","year":2024,"wins":8,"losses":8,"winPct":0.5},"careerHigh":{"points":193.02,"week":4,"year":2023,"opponent":"Parker"},"careerLow":{"points":72.24,"week":5,"year":2023,"opponent":"Pat"},"careerOverall":{"wins":29,"losses":19,"pf":6533.26,"pa":6291.1,"games":48}},"Colby":{"careerRegularSeason":{"wins":23,"losses":19,"pf":5223.280000000001,"pa":5334.52,"games":42},"careerPlayoffs":{"wins":1,"losses":3,"pf":632.98,"pa":775.54,"games":4},"careerToiletBowl":{"wins":1,"losses":1,"pf":326.74,"pa":245.42,"games":2},"playoffAppearances":2,"toiletBowlAppearances":1,"championships":[],"runnerUps":[],"lastPlaceFinishes":[],"streaks":{"longestWinStreak":5,"longestLossStreak":5},"bestSeason":{"name":"Colby","year":2025,"wins":10,"losses":6,"winPct":0.625},"worstSeason":{"name":"Colby","year":2024,"wins":7,"losses":9,"winPct":0.4375},"careerHigh":{"points":187.28,"week":"R1 W15","year":2024,"opponent":"Parker"},"careerLow":{"points":62.9,"week":14,"year":2025,"opponent":"Cam"},"careerOverall":{"wins":25,"losses":23,"pf":6183.0,"pa":6355.48,"games":48}},"Dylan":{"careerRegularSeason":{"wins":23,"losses":19,"pf":5215.179999999999,"pa":5068.239999999998,"games":42},"careerPlayoffs":{"wins":1,"losses":1,"pf":292.68,"pa":292.02,"games":2},"careerToiletBowl":{"wins":3,"losses":1,"pf":703.48,"pa":668.1399999999999,"games":4},"playoffAppearances":1,"toiletBowlAppearances":2,"championships":[],"runnerUps":[2024],"lastPlaceFinishes":[],"streaks":{"longestWinStreak":4,"longestLossStreak":4},"bestSeason":{"name":"Dylan","year":2024,"wins":11,"losses":5,"winPct":0.6875},"worstSeason":{"name":"Dylan","year":2023,"wins":6,"losses":10,"winPct":0.375},"careerHigh":{"points":176.88,"week":14,"year":2024,"opponent":"Matt"},"careerLow":{"points":64.82,"week":5,"year":2023,"opponent":"Will"},"careerOverall":{"wins":27,"losses":21,"pf":6211.34,"pa":6028.4,"games":48}},"Matt":{"careerRegularSeason":{"wins":16,"losses":26,"pf":5208.919999999999,"pa":5434.52,"games":42},"careerPlayoffs":{"wins":0,"losses":4,"pf":462.34,"pa":600.12,"games":4},"careerToiletBowl":{"wins":2,"losses":0,"pf":521.64,"pa":460.0,"games":2},"playoffAppearances":2,"toiletBowlAppearances":1,"championships":[],"runnerUps":[],"lastPlaceFinishes":[],"streaks":{"longestWinStreak":4,"longestLossStreak":13},"bestSeason":{"name":"Matt","year":2025,"wins":8,"losses":8,"winPct":0.5},"worstSeason":{"name":"Matt","year":2023,"wins":3,"losses":13,"winPct":0.1875},"careerHigh":{"points":165.12,"week":6,"year":2025,"opponent":"Cam"},"careerLow":{"points":69.9,"week":11,"year":2025,"opponent":"Pat"},"careerOverall":{"wins":18,"losses":30,"pf":6192.9,"pa":6494.64,"games":48}},"Parker":{"careerRegularSeason":{"wins":24,"losses":18,"pf":5314.6399999999985,"pa":5275.659999999999,"games":42},"careerPlayoffs":{"wins":3,"losses":1,"pf":877.4000000000001,"pa":792.76,"games":4},"careerToiletBowl":{"wins":0,"losses":2,"pf":231.28,"pa":333.3,"games":2},"playoffAppearances":2,"toiletBowlAppearances":1,"championships":[2025],"runnerUps":[2023],"lastPlaceFinishes":[2024],"streaks":{"longestWinStreak":5,"longestLossStreak":7},"bestSeason":{"name":"Parker","year":2025,"wins":12,"losses":4,"winPct":0.75},"worstSeason":{"name":"Parker","year":2024,"wins":5,"losses":11,"winPct":0.3125},"careerHigh":{"points":203.06,"week":"Champ","year":2025,"opponent":"Pat"},"careerLow":{"points":92.98,"week":3,"year":2024,"opponent":"Pat"},"careerOverall":{"wins":27,"losses":21,"pf":6423.32,"pa":6401.72,"games":48}},"Pat":{"careerRegularSeason":{"wins":25,"losses":17,"pf":5501.179999999999,"pa":5083.04,"games":42},"careerPlayoffs":{"wins":3,"losses":3,"pf":978.68,"pa":976.22,"games":6},"careerToiletBowl":{"wins":0,"losses":0,"pf":0.0,"pa":0.0,"games":0},"playoffAppearances":3,"toiletBowlAppearances":0,"championships":[],"runnerUps":[2025],"lastPlaceFinishes":[],"streaks":{"longestWinStreak":7,"longestLossStreak":3},"bestSeason":{"name":"Pat","year":2023,"wins":10,"losses":6,"winPct":0.625},"worstSeason":{"name":"Pat","year":2024,"wins":8,"losses":8,"winPct":0.5},"careerHigh":{"points":182.3,"week":10,"year":2025,"opponent":"Parker"},"careerLow":{"points":82.22,"week":1,"year":2025,"opponent":"AJ"},"careerOverall":{"wins":28,"losses":20,"pf":6479.86,"pa":6059.26,"games":48}},"Will":{"careerRegularSeason":{"wins":12,"losses":30,"pf":4895.679999999998,"pa":5396.34,"games":42},"careerPlayoffs":{"wins":0,"losses":0,"pf":0.0,"pa":0.0,"games":0},"careerToiletBowl":{"wins":3,"losses":3,"pf":982.4599999999999,"pa":988.7600000000001,"games":6},"playoffAppearances":0,"toiletBowlAppearances":3,"championships":[],"runnerUps":[],"lastPlaceFinishes":[2025],"streaks":{"longestWinStreak":3,"longestLossStreak":19},"bestSeason":{"name":"Will","year":2024,"wins":8,"losses":8,"winPct":0.5},"worstSeason":{"name":"Will","year":2025,"wins":0,"losses":16,"winPct":0.0},"careerHigh":{"points":152.82,"week":2,"year":2024,"opponent":"Colby"},"careerLow":{"points":78.62,"week":9,"year":2025,"opponent":"Colby"},"careerOverall":{"wins":15,"losses":33,"pf":5878.14,"pa":6385.1,"games":48}}},"headToHead":{"AJ":{"Pat":{"wins":3,"losses":3,"pf":689.2600000000001,"pa":680.16},"Cam":{"wins":2,"losses":4,"pf":761.58,"pa":733.48},"Colby":{"wins":2,"losses":4,"pf":763.26,"pa":784.38},"Will":{"wins":6,"losses":2,"pf":1100.92,"pa":1045.56},"Matt":{"wins":5,"losses":2,"pf":999.84,"pa":944.1199999999999},"Dylan":{"wins":3,"losses":6,"pf":1190.34,"pa":1236.0800000000002},"Parker":{"wins":2,"losses":4,"pf":755.2399999999999,"pa":723.4599999999999}},"Cam":{"Will":{"wins":5,"losses":3,"pf":1076.56,"pa":981.5},"AJ":{"wins":4,"losses":2,"pf":733.48,"pa":761.58},"Dylan":{"wins":5,"losses":2,"pf":882.14,"pa":812.8799999999999},"Parker":{"wins":4,"losses":4,"pf":1215.68,"pa":1180.2},"Pat":{"wins":2,"losses":4,"pf":702.94,"pa":798.14},"Matt":{"wins":3,"losses":3,"pf":764.3600000000001,"pa":848.5400000000001},"Colby":{"wins":6,"losses":1,"pf":1158.1000000000001,"pa":908.2599999999999}},"Colby":{"Matt":{"wins":3,"losses":4,"pf":838.2000000000002,"pa":864.22},"Will":{"wins":3,"losses":4,"pf":892.3600000000001,"pa":859.74},"AJ":{"wins":4,"losses":2,"pf":784.38,"pa":763.26},"Dylan":{"wins":4,"losses":2,"pf":754.12,"pa":713.92},"Parker":{"wins":6,"losses":1,"pf":935.3799999999999,"pa":794.5},"Pat":{"wins":4,"losses":4,"pf":1070.3,"pa":1201.74},"Cam":{"wins":1,"losses":6,"pf":908.2599999999999,"pa":1158.1000000000001}},"Dylan":{"Parker":{"wins":2,"losses":4,"pf":719.8199999999999,"pa":811.6199999999999},"Pat":{"wins":6,"losses":1,"pf":930.66,"pa":806.58},"Cam":{"wins":2,"losses":5,"pf":812.8799999999999,"pa":882.14},"Colby":{"wins":2,"losses":4,"pf":713.92,"pa":754.12},"Will":{"wins":4,"losses":2,"pf":758.0,"pa":685.6800000000001},"AJ":{"wins":6,"losses":3,"pf":1236.0800000000002,"pa":1190.34},"Matt":{"wins":5,"losses":2,"pf":1039.98,"pa":897.9200000000001}},"Matt":{"Colby":{"wins":4,"losses":3,"pf":864.22,"pa":838.2000000000002},"Parker":{"wins":1,"losses":6,"pf":840.9200000000001,"pa":960.7400000000001},"Will":{"wins":5,"losses":2,"pf":1031.1200000000001,"pa":938.98},"Pat":{"wins":1,"losses":6,"pf":766.06,"pa":952.54},"AJ":{"wins":2,"losses":5,"pf":944.1199999999999,"pa":999.84},"Cam":{"wins":3,"losses":3,"pf":848.5400000000001,"pa":764.3600000000001},"Dylan":{"wins":2,"losses":5,"pf":897.9200000000001,"pa":1039.98}},"Parker":{"Dylan":{"wins":4,"losses":2,"pf":811.6199999999999,"pa":719.8199999999999},"Matt":{"wins":6,"losses":1,"pf":960.7400000000001,"pa":840.9200000000001},"Pat":{"wins":3,"losses":5,"pf":1195.3400000000001,"pa":1272.02},"Cam":{"wins":4,"losses":4,"pf":1180.2,"pa":1215.68},"Colby":{"wins":1,"losses":6,"pf":794.5,"pa":935.3799999999999},"Will":{"wins":5,"losses":1,"pf":757.46,"pa":662.66},"AJ":{"wins":4,"losses":2,"pf":723.4599999999999,"pa":755.2399999999999}},"Pat":{"AJ":{"wins":3,"losses":3,"pf":680.16,"pa":689.2600000000001},"Dylan":{"wins":1,"losses":6,"pf":806.58,"pa":930.66},"Parker":{"wins":5,"losses":3,"pf":1272.02,"pa":1195.3400000000001},"Matt":{"wins":6,"losses":1,"pf":952.54,"pa":766.06},"Cam":{"wins":4,"losses":2,"pf":798.14,"pa":702.94},"Colby":{"wins":4,"losses":4,"pf":1201.74,"pa":1070.3},"Will":{"wins":5,"losses":1,"pf":768.6800000000001,"pa":704.7}},"Will":{"Cam":{"wins":3,"losses":5,"pf":981.5,"pa":1076.56},"Colby":{"wins":4,"losses":3,"pf":859.74,"pa":892.3600000000001},"Matt":{"wins":2,"losses":5,"pf":938.3000000000001,"pa":1031.1200000000001},"AJ":{"wins":2,"losses":6,"pf":1045.56,"pa":1100.92},"Dylan":{"wins":2,"losses":4,"pf":685.6800000000001,"pa":758.0},"Parker":{"wins":1,"losses":5,"pf":662.66,"pa":757.46},"Pat":{"wins":1,"losses":5,"pf":704.7,"pa":768.6800000000001}}},"allTimeSingleGame":{"highestScore":{"team":"Parker","points":203.06,"week":"Champ","year":2025,"opponent":"Pat"},"lowestScore":{"team":"Colby","points":62.9,"week":14,"year":2025,"opponent":"Cam"},"largestBlowout":{"margin":95.64,"desc":"Cam 158.54 - 62.90 Colby (Week 14, 2025)"},"closestGame":{"margin":0.32,"desc":"AJ 111.44 - 111.76 Dylan (Playoff Rd 2, 2025)"}},"awards":{"2024":{"mvpVotingTop3":[{"Place":"1st","POS":"RB","Player":"Saquon Barkley","Points":308,"PPG":23.69,"Team":"AJ","Votes":27},{"Place":"2nd","POS":"WR","Player":"Ja'Marr Chase","Points":317.4,"PPG":24.42,"Team":"Pat","Votes":21},{"Place":"3rd","POS":"QB","Player":"Josh Allen","Points":303.62,"PPG":23.36,"Team":"Colby","Votes":19}],"executiveOfYear":{"Place":"1st","Team":"Dylan","Votes":33},"comebackExecutive":{"Place":"1st","Team":"Matt","Votes":27},"biggestBust":{"Place":"1st","Player":"Christian McCaffrey","Votes":28,"PPG":11.95,"Draft Pick":"R1 | 1"},"biggestSteal":{"Place":"1st","Player":"Jaxon Smith-Njigba","Votes":11,"PPG":15.32,"Draft Pick":"R16 | 128"}},"2025":{"mvpVotingTop3":[{"Place":"1st","POS":"RB","Player":"Jonathan Taylor","Points":313,"PPG":24.08,"Team":"Pat","Votes":24},{"Place":"2nd","POS":"RB","Player":"Christian McCaffrey","Points":330.5,"PPG":25.42,"Team":"Pat","Votes":17},{"Place":"3rd","POS":"WR","Player":"Jaxon Smith-Njigba","Points":287.4,"PPG":22.11,"Team":"Cam","Votes":10}],"executiveOfYear":{"Place":"1st","Team":"Parker","Votes":23},"comebackExecutive":{"Place":"1st","Team":"Parker","Votes":22},"biggestBust":{"Place":"1st","Player":"Justin Jefferson","Votes":16,"PPG":12.11,"Draft Pick":"R1 | 3"},"biggestSteal":{"Place":"1st","Player":"Jaxon Smith-Njigba","Votes":16,"PPG":22.11,"Draft Pick":"R4 | 29"}}},"allTimeStandings":[{"name":"Cam","wins":25,"losses":17,"winPct":0.5952,"pf":5404.22,"pa":5268.46,"diff":135.76,"championships":1,"playoffApps":1},{"name":"Pat","wins":25,"losses":17,"winPct":0.5952,"pf":5501.18,"pa":5083.04,"diff":418.14,"championships":0,"playoffApps":3},{"name":"Parker","wins":24,"losses":18,"winPct":0.5714,"pf":5314.64,"pa":5275.66,"diff":38.98,"championships":1,"playoffApps":2},{"name":"Colby","wins":23,"losses":19,"winPct":0.5476,"pf":5223.28,"pa":5334.52,"diff":-111.24,"championships":0,"playoffApps":2},{"name":"Dylan","wins":23,"losses":19,"winPct":0.5476,"pf":5215.18,"pa":5068.24,"diff":146.94,"championships":0,"playoffApps":1},{"name":"AJ","wins":20,"losses":22,"winPct":0.4762,"pf":5306.24,"pa":5209.24,"diff":97.0,"championships":1,"playoffApps":1},{"name":"Matt","wins":16,"losses":26,"winPct":0.381,"pf":5208.92,"pa":5434.52,"diff":-225.6,"championships":0,"playoffApps":2},{"name":"Will","wins":12,"losses":30,"winPct":0.2857,"pf":4895.68,"pa":5396.34,"diff":-500.66,"championships":0,"playoffApps":0}],"pfByYear":{"AJ":{"2023":1736,"2024":1880.56,"2025":1689.78},"Cam":{"2023":1942.62,"2024":1735.22,"2025":1726.38},"Colby":{"2023":1731.14,"2024":1745.92,"2025":1746.22},"Dylan":{"2023":1584.1,"2024":1850.56,"2025":1780.52},"Matt":{"2023":1528.48,"2024":1893.62,"2025":1786.82},"Parker":{"2023":1682.38,"2024":1777.88,"2025":1854.38},"Pat":{"2023":1804.66,"2024":1761.92,"2025":1934.6},"Will":{"2023":1733.92,"2024":1787.76,"2025":1375.68}},"wallOfShame":[{"year":2023,"name":"AJ","finalRecord":"7-7","regularSeasonRecord":"7-7"},{"year":2024,"name":"Parker","finalRecord":"5-9","regularSeasonRecord":"5-9"},{"year":2025,"name":"Will","finalRecord":"0-14","regularSeasonRecord":"0-14"}],"champions":{"2023":"Cam","2024":"AJ","2025":"Parker"},"runnerUps":{"2023":"Parker","2024":"Dylan","2025":"Pat"},"fullSeasonRecords":[{"name":"AJ","year":2023,"wins":7,"losses":9,"winPct":0.4375},{"name":"Cam","year":2023,"wins":13,"losses":3,"winPct":0.8125},{"name":"Colby","year":2023,"wins":8,"losses":8,"winPct":0.5},{"name":"Dylan","year":2023,"wins":6,"losses":10,"winPct":0.375},{"name":"Matt","year":2023,"wins":3,"losses":13,"winPct":0.1875},{"name":"Parker","year":2023,"wins":10,"losses":6,"winPct":0.625},{"name":"Pat","year":2023,"wins":10,"losses":6,"winPct":0.625},{"name":"Will","year":2023,"wins":7,"losses":9,"winPct":0.4375},{"name":"AJ","year":2024,"wins":10,"losses":6,"winPct":0.625},{"name":"Cam","year":2024,"wins":8,"losses":8,"winPct":0.5},{"name":"Colby","year":2024,"wins":7,"losses":9,"winPct":0.4375},{"name":"Dylan","year":2024,"wins":11,"losses":5,"winPct":0.6875},{"name":"Matt","year":2024,"wins":7,"losses":9,"winPct":0.4375},{"name":"Parker","year":2024,"wins":5,"losses":11,"winPct":0.3125},{"name":"Pat","year":2024,"wins":8,"losses":8,"winPct":0.5},{"name":"Will","year":2024,"wins":8,"losses":8,"winPct":0.5},{"name":"AJ","year":2025,"wins":6,"losses":10,"winPct":0.375},{"name":"Cam","year":2025,"wins":8,"losses":8,"winPct":0.5},{"name":"Colby","year":2025,"wins":10,"losses":6,"winPct":0.625},{"name":"Dylan","year":2025,"wins":10,"losses":6,"winPct":0.625},{"name":"Matt","year":2025,"wins":8,"losses":8,"winPct":0.5},{"name":"Parker","year":2025,"wins":12,"losses":4,"winPct":0.75},{"name":"Pat","year":2025,"wins":10,"losses":6,"winPct":0.625},{"name":"Will","year":2025,"wins":0,"losses":16,"winPct":0.0}]};
+</script>
+<script>
+/* ============================================================
+   THE GOON SQUAD LEDGER — app logic
+   ============================================================ */
+const LAST_NAMES = {
+  Cam: 'Shuman', AJ: 'Riggio', Will: 'Zimmerman', Parker: 'Zah',
+  Colby: 'Egan', Matt: 'Stefaniw', Pat: 'Sheridan', Dylan: 'Rippe',
+};
+function fullName(name){
+  return LAST_NAMES[name] ? `${name} ${LAST_NAMES[name]}` : name;
+}
+
+function esc(s){
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function num(v, d=2){
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return Number(v).toFixed(d);
+}
+function pct(v, d=1){
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return (Number(v)*100).toFixed(d) + '%';
+}
+function commas(v){
+  if (v === null || v === undefined) return '—';
+  return Number(v).toLocaleString('en-US', {maximumFractionDigits:2, minimumFractionDigits:2});
+}
+function commasInt(v){
+  if (v === null || v === undefined) return '—';
+  return Math.round(Number(v)).toLocaleString('en-US');
+}
+
+function chip(name){
+  return `<span class="chip">${esc(name)}</span>`;
+}
+function chipFull(name){
+  return `<span class="chip">${esc(fullName(name))}</span>`;
+}
+function medal(place){
+  const map = {'1st':'🥇','2nd':'🥈','3rd':'🥉'};
+  return map[place] || '';
+}
+const PLAYOFF_LABELS = {
+  'R1 W15': 'Playoff Rd 1', "Semi's": 'Semifinal', 'R2 W16': 'Playoff Rd 2',
+  'Toilet': 'Toilet Bowl', '3rd Place': '3rd Place Game', 'Champ': 'Championship',
+};
+function weekLabel(w){
+  if (typeof w === 'number') return 'Week ' + w;
+  return PLAYOFF_LABELS[w] || w;
+}
+function gameLine(obj){
+  // {team, points, week, year, opponent}
+  return `${esc(obj.team)} — ${num(obj.points)} pts (${esc(weekLabel(obj.week))}, ${obj.year}) vs ${esc(obj.opponent)}`;
+}
+
+/* ---------------- Tab navigation ---------------- */
+function initNav(){
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.view));
+  });
+}
+function showView(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+  const el = document.getElementById('view-' + id);
+  if (el) el.classList.add('active');
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+}
+function goToManager(name){
+  showView('managers');
+  requestAnimationFrame(() => {
+    const el = document.getElementById('mgr-' + name);
+    if (el){
+      el.classList.add('open');
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  });
+}
+/* ---------------- HOME ---------------- */
+function renderHome(){
+  const years = DATA.years;
+  const bannersDesc = [...years].reverse();
+  const banners = bannersDesc.map(y => {
+    const name = DATA.champions[y];
+    const full = DATA.fullSeasonRecords.find(r => r.name === name && r.year === y);
+    const tilt = (Math.random()*6-3).toFixed(1);
+    return `
+      <div class="banner" style="--tilt:${tilt}deg">
+        <div class="rope"></div>
+        <div class="flag">
+          <div class="yr">${y}</div>
+          <div class="nm">${esc(fullName(name))}</div>
+          <div class="rec">${full ? `${full.wins}-${full.losses}` : ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const totalRegGames = DATA.allTimeStandings.reduce((a,r)=>a+r.wins+r.losses,0)/2;
+  const bestRecord = DATA.allTimeStandings[0];
+  const sg = DATA.allTimeSingleGame;
+  const bestSeasonRec = DATA.fullSeasonRecords.reduce((a,b) => b.winPct > a.winPct ? b : a);
+  const worstSeasonRec = DATA.fullSeasonRecords.reduce((a,b) => b.winPct < a.winPct ? b : a);
+
+  const aag = `
+    <div class="at-a-glance">
+      <div class="aag-cell">
+        <div class="lbl">Best All-Time Record</div>
+        <div class="val">${esc(bestRecord.name)}</div>
+        <div class="sub">${bestRecord.wins}-${bestRecord.losses} · ${pct(bestRecord.winPct)} reg. season</div>
+      </div>
+      <div class="aag-cell">
+        <div class="lbl">Highest Single Game Score</div>
+        <div class="val">${num(sg.highestScore.points)}</div>
+        <div class="sub">${esc(sg.highestScore.team)}, ${sg.highestScore.year} ${esc(weekLabel(sg.highestScore.week))}</div>
+      </div>
+      <div class="aag-cell">
+        <div class="lbl">Best Seasonal Record</div>
+        <div class="val">${esc(bestSeasonRec.name)}</div>
+        <div class="sub">${bestSeasonRec.wins}-${bestSeasonRec.losses} · ${bestSeasonRec.year} (incl. playoffs)</div>
+      </div>
+      <div class="aag-cell">
+        <div class="lbl">Worst Seasonal Record</div>
+        <div class="val">${esc(worstSeasonRec.name)}</div>
+        <div class="sub">${worstSeasonRec.wins}-${worstSeasonRec.losses} · ${worstSeasonRec.year} (incl. playoffs)</div>
+      </div>
+      <div class="aag-cell">
+        <div class="lbl">Biggest Blowout</div>
+        <div class="val">${num(sg.largestBlowout.margin)}</div>
+        <div class="sub">${esc(sg.largestBlowout.desc)}</div>
+      </div>
+    </div>`;
+
+  const na = '<span style="color:var(--paper-text-dim)">N/A</span>';
+  const yearsDesc = [...years].reverse();
+  const podiumRows = yearsDesc.map(y => {
+    const fs = DATA.seasons[y].finalStandings;
+    const g = (place) => { const r = fs.find(r => r.place === place); return r ? chip(r.name) : na; };
+    return `<tr><td class="mono yr-cell">${y}</td><td class="name center-name">${g('1st')}</td><td class="name center-name">${g('2nd')}</td><td class="name center-name">${g('3rd')}</td></tr>`;
+  }).join('');
+  const podiumTable = `
+    <div class="paper">
+      <h3>Champion · Runner-Up · 3rd Place</h3>
+      <table class="stat"><thead><tr><th class="yr-th">Year</th><th>Champion</th><th>Runner-Up</th><th>3rd Place</th></tr></thead><tbody>${podiumRows}</tbody></table>
+    </div>`;
+
+  const mvpRows = yearsDesc.map(y => {
+    const s = DATA.seasons[y];
+    const aw = DATA.awards[y];
+    const mvpCell = s.mvp ? `${esc(s.mvp.player)} (${esc(s.mvp.team)})` : na;
+    const execCell = (aw && aw.executiveOfYear) ? chip(aw.executiveOfYear.Team) : na;
+    const comebackCell = (aw && aw.comebackExecutive) ? chip(aw.comebackExecutive.Team) : na;
+    return `<tr><td class="mono yr-cell">${y}</td><td class="name">${mvpCell}</td><td class="name center-name">${execCell}</td><td class="name center-name">${comebackCell}</td></tr>`;
+  }).join('');
+  const mvpTable = `
+    <div class="paper">
+      <h3>MVP · Executive of the Year · Comeback Executive</h3>
+      <table class="stat"><thead><tr><th class="yr-th">Year</th><th>MVP</th><th>Executive of the Year</th><th>Comeback Executive</th></tr></thead><tbody>${mvpRows}</tbody></table>
+    </div>`;
+
+  const draftRows = yearsDesc.map(y => {
+    const aw = DATA.awards[y];
+    const bustCell = (aw && aw.biggestBust) ? `${esc(aw.biggestBust.Player)} <span class="mono" style="color:var(--paper-text-dim)">(${esc(aw.biggestBust['Draft Pick'])} · ${num(aw.biggestBust.PPG,2)} ppg)</span>` : na;
+    const stealCell = (aw && aw.biggestSteal) ? `${esc(aw.biggestSteal.Player)} <span class="mono" style="color:var(--paper-text-dim)">(${esc(aw.biggestSteal['Draft Pick'])} · ${num(aw.biggestSteal.PPG,2)} ppg)</span>` : na;
+    return `<tr><td class="mono yr-cell">${y}</td><td class="name">${bustCell}</td><td class="name">${stealCell}</td></tr>`;
+  }).join('');
+  const draftTable = `
+    <div class="paper">
+      <h3>Biggest Draft Bust &amp; Steal</h3>
+      <table class="stat"><thead><tr><th class="yr-th">Year</th><th>Biggest Bust</th><th>Biggest Steal</th></tr></thead><tbody>${draftRows}</tbody></table>
+    </div>`;
+
+  const html = `
+    <div class="hero">
+      <div class="wrap">
+        <div class="hero-kicker">Est. 2023 · 8 Managers · 3 Seasons and Counting</div>
+        <h1 class="display">The <em>Goon&nbsp;Squad</em> Ledger</h1>
+        <p class="hero-sub">Every standings sheet, every blowout, every heartbreaking last-second loss — the complete record book for the league, kept honest down to the hundredth of a point.</p>
+        <div class="rafters">${banners}</div>
+        ${aag}
+      </div>
+    </div>
+    <div class="wrap">
+      <section class="block">
+        <div class="block-head">
+          <div><span class="eyebrow">The podium</span><h2>Champions &amp; Awards</h2></div>
+          <p class="block-note">2023 didn't run a full awards vote — those categories are marked N/A.</p>
+        </div>
+        <div class="stack">${podiumTable}${mvpTable}${draftTable}</div>
+      </section>
+      <section class="block">
+        <div class="block-head">
+          <div><span class="eyebrow">Where to look</span><h2>Get around the ledger</h2></div>
+        </div>
+        <div class="grid grid-5">
+          <div class="card" style="cursor:pointer" onclick="showView('seasons')"><h3>Season Pages</h3><p style="color:var(--text-dim);font-size:13px">Standings, playoff brackets, and weekly records for 2023, 2024 &amp; 2025.</p></div>
+          <div class="card" style="cursor:pointer" onclick="showView('alltime')"><h3>All-Time Records</h3><p style="color:var(--text-dim);font-size:13px">Career standings, single-game records, and the longest streaks the league has seen.</p></div>
+          <div class="card" style="cursor:pointer" onclick="showView('shame')"><h3>Wall of Shame</h3><p style="color:var(--text-dim);font-size:13px">Last place, every year — plus the record book's ugliest numbers.</p></div>
+          <div class="card" style="cursor:pointer" onclick="showView('managers')"><h3>Manager Profiles</h3><p style="color:var(--text-dim);font-size:13px">All-time record, playoff history, and head-to-head for all 8 managers.</p></div>
+          <div class="card" style="cursor:pointer" onclick="showView('players')"><h3>Player Records</h3><p style="color:var(--text-dim);font-size:13px">All-Pro nods, best seasons by position, and the league's biggest boom games.</p></div>
+        </div>
+      </section>
+    </div>
+  `;
+  document.getElementById('view-home').innerHTML = html;
+}
+/* ---------------- SEASONS ---------------- */
+function switchYear(year){
+  document.querySelectorAll('.year-tabs button').forEach(b => b.classList.toggle('active', b.dataset.year == year));
+  document.getElementById('season-content').innerHTML = renderSeasonYear(year);
+}
+
+function initYearTabs(){
+  const wrap = document.getElementById('year-tabs');
+  const yearsDesc = [...DATA.years].reverse();
+  wrap.innerHTML = yearsDesc.map(y => `<button data-year="${y}" onclick="switchYear(${y})">${y}</button>`).join('');
+  switchYear(yearsDesc[0]);
+}
+
+function miniTable(rows, cols){
+  // cols: [{key,label,fmt,align}]
+  const NAME_KEYS = ['name','team','against'];
+  const thead = cols.map(c => `<th class="${c.align==='num'?'num':''}">${esc(c.label)}</th>`).join('');
+  const tbody = rows.map(r => {
+    const tds = cols.map(c => {
+      let v = r[c.key];
+      if (c.fmt) v = c.fmt(v, r);
+      return `<td class="${c.align==='num'?'num':''} ${NAME_KEYS.includes(c.key)?'name':''}">${v}</td>`;
+    }).join('');
+    return `<tr>${tds}</tr>`;
+  }).join('');
+  return `<table class="stat"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+}
+
+function bracketMatchupHtml(m, extraClass){
+  const aWin = m.winner === m.teamA;
+  return `<div class="matchup ${extraClass||''}">
+    <div class="row ${aWin?'win':''}"><span class="nm"><span class="seed">#${m.seedA}</span> ${esc(m.teamA)}</span><span class="sc">${num(m.scoreA)}</span></div>
+    <div class="row ${!aWin?'win':''}"><span class="nm"><span class="seed">#${m.seedB}</span> ${esc(m.teamB)}</span><span class="sc">${num(m.scoreB)}</span></div>
+  </div>`;
+}
+
+function buildBracketTree(bracket, bracketType, semisRound, finalRound, finalLabel, placementRound, placementLabel){
+  const subset = bracket.filter(m => m.bracketType === bracketType);
+  const semis = subset.filter(m => m.round === semisRound);
+  const final = subset.find(m => m.round === finalRound);
+  const placement = subset.find(m => m.round === placementRound);
+
+  const semisHtml = semis.map(m => bracketMatchupHtml(m)).join('');
+  const finalHtml = final ? bracketMatchupHtml(final, 'champ') : '';
+  const placementHtml = placement ? bracketMatchupHtml(placement) : '';
+
+  return `
+    <div class="bracket-tree">
+      <div class="bracket-tree-col">
+        <div class="bracket-round-label">Semifinals</div>
+        <div class="semis-matches">${semisHtml}</div>
+      </div>
+      <div class="bracket-tree-col final-col">
+        <div class="bracket-round-label">${esc(finalLabel)}</div>
+        ${finalHtml}
+      </div>
+    </div>
+    ${placement ? `<div class="bracket-placement">
+      <div class="bracket-round-label">${esc(placementLabel)}</div>
+      ${placementHtml}
+    </div>` : ''}`;
+}
+
+function renderSeasonYear(year){
+  const s = DATA.seasons[year];
+  const champ = DATA.champions[year];
+  const runnerUp = DATA.runnerUps[year];
+  const last = s.finalStandings.find(r => r.place === '8th');
+
+  /* --- banner strip --- */
+  const bannerStrip = `
+    <div class="season-banner">
+      <div class="champ-tag"><span class="ico">🏆</span><div><div class="lbl">Champion</div><div class="nm">${esc(champ)}</div></div></div>
+      <div class="sep"></div>
+      <div class="champ-tag"><span class="ico">🥈</span><div><div class="lbl">Runner-Up</div><div class="nm" style="color:var(--text);font-size:16px">${esc(runnerUp)}</div></div></div>
+      <div class="sep"></div>
+      <div class="champ-tag"><span class="ico">🚽</span><div><div class="lbl">Wall of Shame</div><div class="nm" style="color:var(--shame-bright);font-size:16px">${esc(last ? last.name : '—')}</div></div></div>
+    </div>`;
+
+  /* --- regular season standings table --- */
+  const regRows = s.regularSeason.map(r => `
+    <tr class="mgr-row">
+      <td class="mono">${r.place}</td>
+      <td class="name">${chip(r.name)}</td>
+      <td class="mono">${r.record}</td>
+      <td class="mono num">${pct(r.winPct)}</td>
+      <td class="mono num">${num(r.pf)}</td>
+      <td class="mono num">${num(r.pa)}</td>
+      <td class="mono num">${r.diff>=0?'+':''}${num(r.diff)}</td>
+      <td class="mono num">${num(r.ppg,1)}</td>
+    </tr>`).join('');
+  const regTable = `
+    <div class="paper">
+      <h3>${year} Regular Season Standings</h3>
+      <table class="stat">
+        <thead><tr><th>#</th><th>Manager</th><th>Record</th><th class="num">Win%</th><th class="num">PF</th><th class="num">PA</th><th class="num">Diff</th><th class="num">PF/G</th></tr></thead>
+        <tbody>${regRows}</tbody>
+      </table>
+    </div>`;
+
+  /* --- final standings (compact) --- */
+  const finalRows = s.finalStandings.map(r => `
+    <tr class="mgr-row"><td class="mono">${medal(r.place)||r.place}</td><td class="name">${chip(r.name)}</td><td class="mono num">${r.record}</td></tr>
+  `).join('');
+  const finalTable = `
+    <div class="paper">
+      <h3>${year} Final Standings <span style="font-weight:400;text-transform:none;letter-spacing:0">— after playoffs</span></h3>
+      <table class="stat"><thead><tr><th>Place</th><th>Manager</th><th class="num">Record</th></tr></thead><tbody>${finalRows}</tbody></table>
+    </div>`;
+
+  /* --- playoff bracket, tree-style: semis feed the final, placement game below --- */
+  const bracket = DATA.playoffBrackets[year];
+  const champTree = buildBracketTree(bracket, 'championship', "Semi's", 'Champ', 'Championship', '3rd Place', '3rd Place Game');
+  const toiletTree = buildBracketTree(bracket, 'toilet', 'R1 W15', '5th Place Game', '5th Place Game', 'Toilet Bowl Final', 'Toilet Bowl Final');
+  const bracketBlock = `
+    <div class="card">
+      <h3>🏆 ${year} Championship Bracket</h3>
+      ${champTree}
+    </div>
+    <div class="card" style="border-color:#3a2323">
+      <h3 style="color:var(--shame-bright)">🚽 ${year} Toilet Bowl</h3>
+      ${toiletTree}
+    </div>`;
+
+  /* --- season records --- */
+  const recRows = s.seasonRecords.map(rec => `
+    <div class="record-row">
+      <div class="rl">${esc(rec.label)}</div>
+      <div class="rr"><span class="v">${typeof rec.value === 'number' ? num(rec.value, Number.isInteger(rec.value)?0:2) : esc(rec.value)}</span>
+        <span class="w">${esc(rec.name)}${rec.week!=null?' · '+esc(weekLabel(rec.week)):''}</span></div>
+    </div>`).join('');
+  const recordsCard = `<div class="paper"><h3>${year} Season Records</h3>${recRows}</div>`;
+
+  const highWeeks = miniTable(s.top5HighWeeks, [
+    {key:'place',label:'#'}, {key:'name',label:'Manager',fmt:v=>chip(v)}, {key:'points',label:'Pts',align:'num',fmt:v=>num(v)}, {key:'against',label:'Opp',fmt:v=>esc((v||'').replace(/^vs /,''))}
+  ]);
+  const lowWeeks = miniTable(s.top5LowWeeks, [
+    {key:'place',label:'#'}, {key:'name',label:'Manager',fmt:v=>chip(v)}, {key:'points',label:'Pts',align:'num',fmt:v=>num(v)}, {key:'against',label:'Opp',fmt:v=>esc((v||'').replace(/^vs /,''))}
+  ]);
+  const weeksCard = `
+    <div class="paper">
+      <h3>Top 5 Highest Scoring Weeks</h3>${highWeeks}
+      <h3 style="margin-top:20px">Top 5 Lowest Scoring Weeks</h3>${lowWeeks}
+    </div>`;
+
+  /* --- playoff records + standings --- */
+  const poRows = s.playoffStandings.map((r, i) => {
+    const divider = (i === 4) ? `<tr><td colspan="5" style="padding:4px 10px;border-bottom:1.5px solid var(--paper-text);font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--shame);text-align:center">🚽 Toilet Bowl below</td></tr>` : '';
+    return `${divider}<tr class="mgr-row"><td class="mono">${r.place}</td><td class="name">${chip(r.name)}</td><td class="mono">${r.record}</td><td class="mono num">${num(r.pf)}</td><td class="mono num">${num(r.pa)}</td></tr>`;
+  }).join('');
+  const poRecRows = s.playoffRecords.map(rec => `
+    <div class="record-row"><div class="rl">${esc(rec.label)}</div><div class="rr"><span class="v">${num(rec.value)}</span><span class="w">${esc(rec.name)} · ${esc(rec.round)}</span></div></div>
+  `).join('');
+  const playoffStatsCard = `
+    <div class="paper">
+      <h3>${year} Playoff Scoring (by final place)</h3>
+      <table class="stat"><thead><tr><th>#</th><th>Manager</th><th>Record</th><th class="num">PF</th><th class="num">PA</th></tr></thead><tbody>${poRows}</tbody></table>
+      <div style="margin-top:16px">${poRecRows}</div>
+    </div>`;
+
+  /* --- top scorers by position (left column) + all-pro teams (right column) --- */
+  const posTable = (rows) => miniTable(rows.slice(0,3), [
+    {key:'place',label:'#'},
+    {key:'name',label:'Player'},
+    {key:'team',label:'Mgr',fmt:v=>chip(v)},
+    {key:'average', label:'PPG', align:'num', fmt:v=>num(v,1)},
+  ]);
+  const leftCol = `
+    <div class="stack">
+      <div class="paper"><h3>Top 3 QB</h3>${posTable(s.topQB)}</div>
+      <div class="paper"><h3>Top 3 RB</h3>${posTable(s.topRB)}</div>
+      <div class="paper"><h3>Top 3 WR</h3>${posTable(s.topWR)}</div>
+      <div class="paper"><h3>Top 3 TE</h3>${posTable(s.topTE)}</div>
+      <div class="paper"><h3>Top 3 D/ST</h3>${posTable(s.topDST)}</div>
+      <div class="paper"><h3>Top 3 Kickers</h3>${posTable(s.topK)}</div>
+    </div>`;
+
+  const proRow = p => `<tr><td class="mono" style="color:var(--paper-text-dim)">${esc(p.position)}</td><td class="name">${esc(p.player)}</td><td class="name">${chip(p.team)}</td><td class="mono num">${num(p.ppg,1)}</td></tr>`;
+  const rightCol = `
+    <div class="stack">
+      <div class="paper"><h3>Goon Squad All-Pro — 1st Team</h3>
+        <table class="stat"><thead><tr><th>Pos</th><th>Player</th><th>Mgr</th><th class="num">PPG</th></tr></thead><tbody>${s.allPro1st.map(proRow).join('')}</tbody></table>
+      </div>
+      <div class="paper"><h3>All-Pro — 2nd Team</h3>
+        <table class="stat"><thead><tr><th>Pos</th><th>Player</th><th>Mgr</th><th class="num">PPG</th></tr></thead><tbody>${s.allPro2nd.map(proRow).join('')}</tbody></table>
+      </div>
+    </div>`;
+
+  const topPlayersGrid = `<div class="grid grid-2" style="align-items:start">${leftCol}${rightCol}</div>`;
+
+  const bestSingleGameCard = `
+    <div class="paper"><h3>Best Single-Game (Started)</h3>${miniTable(s.topGameStarted.slice(0,3),[
+      {key:'place',label:'#'},{key:'name',label:'Player'},{key:'team',label:'Mgr',fmt:v=>chip(v)},{key:'points',label:'Pts',align:'num',fmt:v=>num(v,1)}
+    ])}</div>`;
+
+  const sectionDivider = `<hr class="section-divider">`;
+
+  const mvpBlock = s.mvp ? `
+    <div class="card">
+      <h3>League MVP — ${year}</h3>
+      <div class="award-card"><span class="ico">🏅</span>
+        <div><div class="nm">${esc(s.mvp.player)}</div>
+        <div class="meta">${chip(s.mvp.team)} · ${num(s.mvp.points,1)} pts · ${num(s.mvp.ppg,2)} ppg</div></div>
+      </div>
+    </div>` : '';
+
+  /* --- extra awards (2024/2025 only) --- */
+  const awardsYear = DATA.awards[year];
+  let awardsBlock = '';
+  if (awardsYear && (awardsYear.executiveOfYear || awardsYear.biggestBust)) {
+    const cards = [];
+    if (awardsYear.executiveOfYear) cards.push(`
+      <div class="card"><h3>Executive of the Year</h3><div class="award-card"><span class="ico">🧠</span><div><div class="nm">${chip(awardsYear.executiveOfYear.Team)}</div><div class="meta">${awardsYear.executiveOfYear.Votes} votes</div></div></div></div>`);
+    if (awardsYear.comebackExecutive) cards.push(`
+      <div class="card"><h3>Comeback Executive</h3><div class="award-card"><span class="ico">📈</span><div><div class="nm">${chip(awardsYear.comebackExecutive.Team)}</div><div class="meta">${awardsYear.comebackExecutive.Votes} votes</div></div></div></div>`);
+    if (awardsYear.biggestBust) cards.push(`
+      <div class="card"><h3>Biggest Draft Bust</h3><div class="award-card"><span class="ico">💩</span><div><div class="nm">${esc(awardsYear.biggestBust.Player)}</div><div class="meta">${esc(awardsYear.biggestBust['Draft Pick'])} · ${num(awardsYear.biggestBust.PPG,2)} ppg · ${awardsYear.biggestBust.Votes} votes</div></div></div></div>`);
+    if (awardsYear.biggestSteal) cards.push(`
+      <div class="card"><h3>Biggest Draft Steal</h3><div class="award-card"><span class="ico">💎</span><div><div class="nm">${esc(awardsYear.biggestSteal.Player)}</div><div class="meta">${esc(awardsYear.biggestSteal['Draft Pick'])} · ${num(awardsYear.biggestSteal.PPG,2)} ppg · ${awardsYear.biggestSteal.Votes} votes</div></div></div></div>`);
+    awardsBlock = `
+      <section class="block">
+        <div class="wrap">
+          <div class="block-head"><div><span class="eyebrow">Voted on by the league</span><h2>${year} Awards</h2></div></div>
+          <div class="grid grid-4">${cards.join('')}</div>
+        </div>
+      </section>`;
+  }
+
+  return `
+    <section class="block">
+      <div class="wrap-narrow">${bannerStrip}</div>
+    </section>
+    <section class="block">
+      <div class="wrap-narrow">
+        <div class="block-head"><div><span class="eyebrow">Standings</span><h2>${year} Regular Season</h2></div></div>
+        <div class="two-col">${regTable}${finalTable}</div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap-narrow">
+        <div class="block-head"><div><span class="eyebrow">Bracket</span><h2>${year} Playoffs</h2></div></div>
+        <div class="grid grid-2">${bracketBlock}</div>
+        <div style="margin-top:16px">${playoffStatsCard}</div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap-narrow">
+        <div class="block-head"><div><span class="eyebrow">Box scores</span><h2>${year} Season Records</h2></div></div>
+        <div class="two-col">${recordsCard}${weeksCard}</div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="wrap-narrow">
+        <div class="block-head"><div><span class="eyebrow">Individual performances</span><h2>${year} Top Players</h2></div></div>
+        <div class="stack">${bestSingleGameCard}${sectionDivider}${topPlayersGrid}${mvpBlock}</div>
+      </div>
+    </section>
+    ${awardsBlock}
+  `;
+}
+/* ---------------- ALL-TIME ---------------- */
+let standingsRows = null;
+let standingsSort = { key: 'winPct', dir: -1 };
+
+let streakRowsData = null;
+let streaksSort = { key: 'longestWinStreak', dir: -1 };
+
+function buildStandingsRows(){
+  return DATA.allTimeStandings.map((r, i) => {
+    const po = DATA.managerProfiles[r.name].careerPlayoffs;
+    return {...r, poWins: po.wins, poLosses: po.losses, origRank: i+1};
+  });
+}
+
+function sortIndicator(state, key){
+  if (state.key !== key) return '<span class="sort-ind">↕</span>';
+  return `<span class="sort-ind active">${state.dir === 1 ? '▲' : '▼'}</span>`;
+}
+
+function sortStandings(key){
+  if (standingsSort.key === key) standingsSort.dir *= -1;
+  else standingsSort = { key, dir: -1 };
+  renderStandingsTable();
+}
+
+function renderStandingsTable(){
+  if (!standingsRows) standingsRows = buildStandingsRows();
+  const sorted = [...standingsRows].sort((a,b) => (a[standingsSort.key] - b[standingsSort.key]) * standingsSort.dir);
+
+  const rows = sorted.map(r => {
+    const rankClass = r.origRank===1?'g1':r.origRank===2?'g2':r.origRank===3?'g3':'';
+    return `
+    <tr class="mgr-row clickable" onclick="goToManager('${r.name}')">
+      <td><span class="rank ${rankClass}">${r.origRank}</span></td>
+      <td class="name">${chip(r.name)}</td>
+      <td>${r.wins}-${r.losses}</td>
+      <td class="num">${pct(r.winPct)}</td>
+      <td class="num">${commasInt(r.pf)}</td>
+      <td class="num">${commasInt(r.pa)}</td>
+      <td class="num">${r.diff>=0?'+':''}${commasInt(r.diff)}</td>
+      <td class="num">${r.championships}</td>
+      <td class="num">${r.playoffApps}/3</td>
+      <td class="num">${r.poWins}-${r.poLosses}</td>
+    </tr>`;
+  }).join('');
+
+  const head = `<tr>
+    <th>#</th>
+    <th>Manager</th>
+    <th class="sortable" onclick="sortStandings('wins')">Record ${sortIndicator(standingsSort,'wins')}</th>
+    <th class="num sortable" onclick="sortStandings('winPct')">Win% ${sortIndicator(standingsSort,'winPct')}</th>
+    <th class="num sortable" onclick="sortStandings('pf')">PF ${sortIndicator(standingsSort,'pf')}</th>
+    <th class="num sortable" onclick="sortStandings('pa')">PA ${sortIndicator(standingsSort,'pa')}</th>
+    <th class="num sortable" onclick="sortStandings('diff')">Diff ${sortIndicator(standingsSort,'diff')}</th>
+    <th class="num sortable" onclick="sortStandings('championships')">Championships ${sortIndicator(standingsSort,'championships')}</th>
+    <th class="num sortable" onclick="sortStandings('playoffApps')">Playoffs ${sortIndicator(standingsSort,'playoffApps')}</th>
+    <th class="num sortable" onclick="sortStandings('poWins')">Playoff Record ${sortIndicator(standingsSort,'poWins')}</th>
+  </tr>`;
+
+  document.getElementById('standings-table-wrap').innerHTML = `
+    <table class="stat">
+      <thead>${head}</thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function sortStreaks(key){
+  if (streaksSort.key === key) streaksSort.dir *= -1;
+  else streaksSort = { key, dir: -1 };
+  renderStreaksTable();
+}
+
+function renderStreaksTable(){
+  if (!streakRowsData) streakRowsData = DATA.managers.map(m => ({name:m, ...DATA.managerProfiles[m].streaks}));
+  const sorted = [...streakRowsData].sort((a,b) => (a[streaksSort.key] - b[streaksSort.key]) * streaksSort.dir);
+
+  const rows = sorted.map(r => `<tr><td class="name">${chip(r.name)}</td><td class="mono num">${r.longestWinStreak}</td><td class="mono num">${r.longestLossStreak}</td></tr>`).join('');
+  const head = `<tr>
+    <th>Manager</th>
+    <th class="num sortable" onclick="sortStreaks('longestWinStreak')">Longest Win Streak ${sortIndicator(streaksSort,'longestWinStreak')}</th>
+    <th class="num sortable" onclick="sortStreaks('longestLossStreak')">Longest Loss Streak ${sortIndicator(streaksSort,'longestLossStreak')}</th>
+  </tr>`;
+
+  document.getElementById('streaks-table-wrap').innerHTML = `
+    <table class="stat">
+      <thead>${head}</thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderAllTime(){
+  const sg = DATA.allTimeSingleGame;
+  const sgCard = `
+    <div class="paper">
+      <h3>All-Time Single-Game Records</h3>
+      <div class="record-row"><div class="rl">Highest Score</div><div class="rr"><span class="v">${num(sg.highestScore.points)}</span><span class="w">${esc(sg.highestScore.team)} · ${sg.highestScore.year} ${esc(weekLabel(sg.highestScore.week))} vs ${esc(sg.highestScore.opponent)}</span></div></div>
+      <div class="record-row"><div class="rl">Lowest Score</div><div class="rr"><span class="v">${num(sg.lowestScore.points)}</span><span class="w">${esc(sg.lowestScore.team)} · ${sg.lowestScore.year} ${esc(weekLabel(sg.lowestScore.week))} vs ${esc(sg.lowestScore.opponent)}</span></div></div>
+      <div class="record-row"><div class="rl">Largest Blowout</div><div class="rr"><span class="v">${num(sg.largestBlowout.margin)}</span><span class="w">${esc(sg.largestBlowout.desc)}</span></div></div>
+      <div class="record-row"><div class="rl">Closest Game</div><div class="rr"><span class="v">${num(sg.closestGame.margin)}</span><span class="w">${esc(sg.closestGame.desc)}</span></div></div>
+    </div>`;
+
+  document.getElementById('view-alltime').innerHTML = `
+    <div class="wrap">
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Career ledger</span><h2>All-Time Records</h2></div>
+        <p class="block-note">Regular season only (14 games/year). Click a column header to sort, click a manager to open their full profile.</p></div>
+        <div class="paper"><div id="standings-table-wrap"></div></div>
+      </section>
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">The extremes</span><h2>Records &amp; Streaks</h2></div></div>
+        <div class="two-col">${sgCard}<div class="paper">
+          <h3>All-Time Streaks <span style="font-weight:400;text-transform:none;letter-spacing:0">— regular season, spans seasons</span></h3>
+          <div id="streaks-table-wrap"></div>
+        </div></div>
+      </section>
+    </div>
+  `;
+
+  renderStandingsTable();
+  renderStreaksTable();
+}
+/* ---------------- WALL OF SHAME ---------------- */
+function renderShame(){
+  const cards = [...DATA.wallOfShame].reverse().map(w => {
+    const full = DATA.fullSeasonRecords.find(r => r.name === w.name && r.year === w.year);
+    const recordStr = full ? `${full.wins}-${full.losses}` : w.finalRecord;
+    return `
+    <div class="shame-card">
+      <div class="yr">${w.year}</div>
+      <div class="nm">${esc(fullName(w.name))}</div>
+      <div class="rec">Final record: ${esc(recordStr)}</div>
+      <div class="badge"><span class="pill shame">🚽 Sacko</span></div>
+    </div>`;
+  }).join('');
+
+  // worst single season by win%
+  let worstSeason = null;
+  DATA.years.forEach(y => {
+    DATA.seasons[y].regularSeason.forEach(r => {
+      if (!worstSeason || r.winPct < worstSeason.winPct) worstSeason = {...r, year:y};
+    });
+  });
+
+  // longest loss streak leaderboard entry
+  let worstStreak = null;
+  DATA.managers.forEach(m => {
+    const st = DATA.managerProfiles[m].streaks.longestLossStreak;
+    if (!worstStreak || st > worstStreak.streak) worstStreak = {name:m, streak:st};
+  });
+
+  const sg = DATA.allTimeSingleGame;
+
+  const uglyGrid = `
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Worst Season Ever</h3>
+        <div class="award-card"><span class="ico">📉</span><div><div class="nm">${chipFull(worstSeason.name)}</div><div class="meta">${worstSeason.record} · ${pct(worstSeason.winPct)} · ${worstSeason.year}</div></div></div>
+      </div>
+      <div class="card">
+        <h3>Longest Losing Streak</h3>
+        <div class="award-card"><span class="ico">🥶</span><div><div class="nm">${chipFull(worstStreak.name)}</div><div class="meta">${worstStreak.streak} straight losses</div></div></div>
+      </div>
+      <div class="card">
+        <h3>Lowest Score, Ever</h3>
+        <div class="award-card"><span class="ico">💤</span><div><div class="nm">${esc(fullName(sg.lowestScore.team))}</div><div class="meta">${num(sg.lowestScore.points)} pts · ${sg.lowestScore.year} ${esc(weekLabel(sg.lowestScore.week))}</div></div></div>
+      </div>
+    </div>`;
+
+  document.getElementById('view-shame').innerHTML = `
+    <div class="shame-hero">
+      <div class="hero-kicker eyebrow">Nobody escapes the record book</div>
+      <h1 class="display">Wall of Shame</h1>
+      <p class="hero-sub">Finishing 8th doesn't get erased. It gets a permanent line in the ledger.</p>
+    </div>
+    <div class="wrap">
+      <section class="block">
+        <div class="shame-cards">${cards}</div>
+      </section>
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">For the historians</span><h2>The League's Ugliest Numbers</h2></div></div>
+        ${uglyGrid}
+      </section>
+    </div>
+  `;
+}
+/* ---------------- MANAGERS ---------------- */
+const MANAGER_SNAPSHOTS = {
+  Cam: "The inaugural winner. Hasn't made the playoffs since, even though his worst season is 8-8. Will he have the focus while slaving away under the bright white lights?",
+  AJ: 'The father of one lovely child. Can he turn the team around after losing focus due to his lady? Or will he spend every night at ZooBrew, driving home in a completely sober state?',
+  Will: 'The only retired ball player here. 0-16, zero playoff appearances, big. Can this guy ever win? Can he end the dreaded 19-game losing streak in Week 1?',
+  Parker: 'His weakness for goths cannot be understated. The only Goon to have a championship, runner-up, and last-place finish. Can the current champion defend his title?',
+  Colby: 'A man of many secrets — like where he met his GF. His real name is actually Cosby. He somehow has a podium finish before most Goon Squad members.',
+  Matt: 'Known by many names — LeBunk, or should we say LeSuck. Struggles when the lights are brightest. A professional delegator who loves stats about certain people.',
+  Pat: 'The Commish, known as Mr. Rick. A gym teacher who claims to be a physical educator. His love for older women took over like venom. Always in the playoffs, but has nothing to show for it.',
+  Dylan: 'Threads user, butt end bread eater and LAB putter enthusiast. Yeah you\'re not mistaken this guy stinks. The only regular season champion to not win the championship.',
+};
+
+function toggleMgr(name){
+  const el = document.getElementById('mgr-' + name);
+  el.classList.toggle('open');
+}
+
+function trophyCaseHtml(championYears){
+  if (!championYears.length){
+    return `<div class="tc-empty">No championships — yet</div>`;
+  }
+  const banners = championYears.map(y => `<div class="mini-banner"><span class="ico">🏆</span><span class="yr">${y}</span></div>`).join('');
+  return `<div class="tc-banners">${banners}</div>`;
+}
+
+function snapshotHtml(name){
+  const text = MANAGER_SNAPSHOTS[name];
+  return `<div class="snapshot">
+    <div class="snap-text">${text ? esc(text) : 'Coming soon.'}</div>
+  </div>`;
+}
+
+function renderManagers(){
+  const cards = DATA.managers.map(name => {
+    const p = DATA.managerProfiles[name];
+    const reg = p.careerRegularSeason;
+    const po = p.careerPlayoffs;
+    const overall = p.careerOverall;
+
+    const h2h = DATA.managers.filter(o => o !== name).map(opp => {
+      const rec = (DATA.headToHead[name] && DATA.headToHead[name][opp]) || {wins:0,losses:0};
+      return `<div class="opp">${chip(opp)}</div><div class="rec">${rec.wins}-${rec.losses}</div>`;
+    }).join('');
+
+    const titleYears = p.championships.length ? p.championships.join(', ') : '—';
+    const ruYears = p.runnerUps.length ? p.runnerUps.join(', ') : '—';
+    const shameYears = p.lastPlaceFinishes.length ? p.lastPlaceFinishes.join(', ') : '—';
+
+    const coreRows = [
+      ['Regular Season Record', `${reg.wins}-${reg.losses}`],
+      ['Playoff Record', `${po.wins}-${po.losses}`],
+      ['Championships', titleYears],
+      ['Runner-Up', ruYears],
+      ['Last Place', shameYears],
+    ].map(([k,v]) => `<div class="drow"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join('');
+
+    const detailRows = [
+      ['Overall Record', `${overall.wins}-${overall.losses}`],
+      ['Playoff Appearances', `${p.playoffAppearances}/3`],
+      ['Best Season', `${p.bestSeason.wins}-${p.bestSeason.losses} (${p.bestSeason.year})`],
+      ['Worst Season', `${p.worstSeason.wins}-${p.worstSeason.losses} (${p.worstSeason.year})`],
+      ['Career-High', `${num(p.careerHigh.points)} (${p.careerHigh.year} ${esc(weekLabel(p.careerHigh.week))})`],
+      ['Career-Low', `${num(p.careerLow.points)} (${p.careerLow.year} ${esc(weekLabel(p.careerLow.week))})`],
+      ['Win / Loss Streak', `${p.streaks.longestWinStreak}W / ${p.streaks.longestLossStreak}L`],
+    ].map(([k,v]) => `<div class="drow"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join('');
+
+    return `
+    <div class="mgr-card" id="mgr-${name}" onclick="toggleMgr('${name}')">
+      <div class="top">
+        <div class="head-row">
+          <div class="nm">${esc(fullName(name))}</div>
+        </div>
+        <div class="trophy-case">
+          <div class="tc-label">Trophy Case</div>
+          ${trophyCaseHtml(p.championships)}
+        </div>
+        ${snapshotHtml(name)}
+        <div class="stat-list">${coreRows}</div>
+      </div>
+      <div class="expand-hint">Tap for more ▾</div>
+      <div class="detail" onclick="event.stopPropagation()">
+        <div class="stat-list">${detailRows}</div>
+        <div class="h2h-title">Head-to-Head (all-time)</div>
+        <div class="h2h-grid">${h2h}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('view-managers').innerHTML = `
+    <div class="wrap-wide">
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Every general manager</span><h2>Manager Profiles</h2></div>
+        <p class="block-note">Tap a card for career highs/lows, best &amp; worst seasons, and head-to-head results.</p></div>
+        <div class="mgr-grid">${cards}</div>
+      </section>
+    </div>
+  `;
+}
+/* ---------------- PLAYERS ---------------- */
+function filterPlayerIndex(){
+  const q = document.getElementById('player-search').value.toLowerCase().trim();
+  document.querySelectorAll('#player-index-table tbody tr').forEach(tr => {
+    tr.style.display = tr.dataset.name.includes(q) ? '' : 'none';
+  });
+}
+
+function alignList(pairs){
+  return `<div class="align-list">${pairs.map(([l,r]) => `<div>${l}</div><div>${r}</div>`).join('')}</div>`;
+}
+
+function stripPosNum(pos){
+  return pos.replace(/\d+$/, '');
+}
+
+function renderPlayers(){
+  /* --- All-Pro nods, all-time (1st + 2nd team combined) --- */
+  const nodMap = {};
+  const draftClassMap = {};
+  // Group by position type first (so e.g. two RB slots sit together), then
+  // by tier within that group, so a 1st Team pick always lists above a
+  // 2nd Team pick at the same position.
+  const POS_GROUP = {'QB':0,'RB1':1,'RB2':1,'WR1':2,'WR2':2,'TE':3,'FLEX':4,'K':5};
+  DATA.years.forEach(y => {
+    const s = DATA.seasons[y];
+    const add = (p, tier) => {
+      const posLabel = stripPosNum(p.position);
+      if (!nodMap[p.player]) nodMap[p.player] = { player: p.player, count: 0, entries: [] };
+      nodMap[p.player].count++;
+      nodMap[p.player].entries.push([`${y} ${tier} Team ${esc(posLabel)}`, `(${esc(p.team)})`]);
+
+      if (p.position === 'D/ST') return; // defenses are streamed weekly, not a real "draft" pick
+      const dkey = `${p.team}|${y}`;
+      if (!draftClassMap[dkey]) draftClassMap[dkey] = { team: p.team, year: y, count: 0, players: [] };
+      draftClassMap[dkey].count++;
+      draftClassMap[dkey].players.push({
+        group: POS_GROUP[p.position] ?? 99,
+        tierRank: tier === '1st' ? 0 : 1,
+        left: esc(p.player),
+        right: `(${tier} Team ${esc(posLabel)})`,
+      });
+    };
+    s.allPro1st.forEach(p => add(p, '1st'));
+    s.allPro2nd.forEach(p => add(p, '2nd'));
+  });
+  const nodList = Object.values(nodMap).filter(d => d.count >= 2).sort((a,b) => b.count - a.count);
+  const nodRows = nodList.map(d => `
+    <tr><td class="name">${esc(d.player)}</td><td class="num mono">${d.count}</td><td class="left-col">${alignList([...d.entries].reverse())}</td></tr>
+  `).join('');
+  const nodCard = `
+    <div class="paper">
+      <h3>Most All-Pro Selections (All-Time)</h3>
+      <table class="stat"><thead><tr><th>Player</th><th class="num">Nods</th><th>Detail</th></tr></thead><tbody>${nodRows}</tbody></table>
+    </div>`;
+
+  /* --- best draft class: manager-year combos with the most All-Pro picks --- */
+  const draftClasses = Object.values(draftClassMap).sort((a,b) => (b.count - a.count) || (b.year - a.year)).slice(0, 5);
+  const draftClassRows = draftClasses.map((d,i) => {
+    const sorted = [...d.players].sort((a,b) => (a.group - b.group) || (a.tierRank - b.tierRank)).map(p => [p.left, p.right]);
+    return `<tr><td class="mono">${i+1}</td><td class="name">${chip(d.team)}</td><td class="mono">${d.year}</td><td class="num mono">${d.count}</td><td class="left-col">${alignList(sorted)}</td></tr>`;
+  }).join('');
+  const draftClassCard = `
+    <div class="paper">
+      <h3>Best Draft Class — Most All-Pro Picks from One Roster</h3>
+      <table class="stat"><thead><tr><th>#</th><th>Manager</th><th>Year</th><th class="num">All-Pros</th><th>Players</th></tr></thead><tbody>${draftClassRows}</tbody></table>
+    </div>`;
+
+  /* --- best individual season by position, pooled across all 3 years, by PPG --- */
+  const positions = [['QB','topQB'],['RB','topRB'],['WR','topWR'],['TE','topTE'],['D/ST','topDST'],['K','topK']];
+  const bestByPosition = positions.map(([label, key]) => {
+    let best = null;
+    DATA.years.forEach(y => {
+      DATA.seasons[y][key].forEach(candidate => {
+        if (!best || candidate.average > best.average) best = {...candidate, year:y};
+      });
+    });
+    return { label, ...best };
+  });
+  const posCards = bestByPosition.map(b => `
+    <div class="paper">
+      <h3>Best ${esc(b.label)} Season</h3>
+      <div class="award-card"><span class="ico">⭐</span>
+        <div><div class="nm">${esc(b.name)}</div>
+        <div class="meta">${chip(b.team)} · ${num(b.average,2)} ppg · ${num(b.points,1)} pts · ${b.year}</div></div>
+      </div>
+    </div>`).join('');
+
+  /* --- all-time best single-game performances ("boom games") --- */
+  let allGames = [];
+  DATA.years.forEach(y => {
+    DATA.seasons[y].topGameStarted.forEach(g => allGames.push({...g, year:y}));
+  });
+  allGames.sort((a,b) => (b.points - a.points) || (b.year - a.year));
+  const boomRows = allGames.slice(0,10).map((g,i) => `
+    <tr><td class="mono">${i+1}</td><td class="name">${esc(g.name)}</td><td class="name">${chip(g.team)}</td><td class="mono num">${num(g.points,1)}</td><td class="mono">${g.year}</td><td class="name">${esc((g.vs||'').replace(/^vs /,''))}</td></tr>
+  `).join('');
+  const boomCard = `
+    <div class="paper">
+      <h3>Boom Games — Best Single-Game Performances (All-Time)</h3>
+      <table class="stat"><thead><tr><th>#</th><th>Player</th><th>Mgr</th><th class="num">Pts</th><th>Year</th><th>Opponent</th></tr></thead><tbody>${boomRows}</tbody></table>
+    </div>`;
+
+  /* --- most frequent boomers: players who crack the top-5 single-game list more than once --- */
+  const boomCounts = {};
+  DATA.years.forEach(y => {
+    DATA.seasons[y].topGameStarted.forEach(g => {
+      if (!boomCounts[g.name]) boomCounts[g.name] = { name: g.name, count: 0, entries: [] };
+      boomCounts[g.name].count++;
+      boomCounts[g.name].entries.push(`${y}: ${num(g.points,1)} pts (${chip(g.team)})`);
+    });
+  });
+  const repeatBoomers = Object.values(boomCounts).filter(d => d.count >= 2).sort((a,b) => b.count - a.count);
+  const repeatBoomerRows = repeatBoomers.map(d => `
+    <tr><td class="name">${esc(d.name)}</td><td class="num mono">${d.count}</td><td>${[...d.entries].reverse().join('<br>')}</td></tr>
+  `).join('');
+  const repeatBoomerCard = repeatBoomers.length ? `
+    <div class="paper">
+      <h3>Most Frequent Boomers — Repeat Top-5 Single-Game Performances</h3>
+      <table class="stat"><thead><tr><th>Player</th><th class="num">Times</th><th>Detail</th></tr></thead><tbody>${repeatBoomerRows}</tbody></table>
+    </div>` : '';
+
+  /* --- draft bust & steal reference --- */
+  const na = '<span style="color:var(--paper-text-dim)">N/A</span>';
+  const draftRows = [...DATA.years].reverse().map(y => {
+    const aw = DATA.awards[y];
+    const bust = (aw && aw.biggestBust) ? `${esc(aw.biggestBust.Player)} <span class="mono" style="color:var(--paper-text-dim)">(${esc(aw.biggestBust['Draft Pick'])} · ${num(aw.biggestBust.PPG,2)} ppg)</span>` : na;
+    const steal = (aw && aw.biggestSteal) ? `${esc(aw.biggestSteal.Player)} <span class="mono" style="color:var(--paper-text-dim)">(${esc(aw.biggestSteal['Draft Pick'])} · ${num(aw.biggestSteal.PPG,2)} ppg)</span>` : na;
+    return `<tr><td class="mono yr-cell">${y}</td><td class="name">${bust}</td><td class="name">${steal}</td></tr>`;
+  }).join('');
+  const draftCard = `
+    <div class="paper">
+      <h3>Biggest Draft Bust &amp; Steal, by Year</h3>
+      <table class="stat"><thead><tr><th class="yr-th">Year</th><th>Biggest Bust</th><th>Biggest Steal</th></tr></thead><tbody>${draftRows}</tbody></table>
+    </div>`;
+
+  /* --- full searchable player index --- */
+  const playerIndex = [];
+  const addIdx = (name, team, year, context, stat) => playerIndex.push({name, team, year, context, stat});
+  DATA.years.forEach(y => {
+    const s = DATA.seasons[y];
+    s.topNonQBTotal.forEach(r => addIdx(r.name, r.team, y, 'Top Non-QB (Total)', `${num(r.points,1)} pts`));
+    s.topNonQBPPG.forEach(r => addIdx(r.name, r.team, y, 'Top Non-QB (PPG)', `${num(r.average,2)} ppg`));
+    s.topGameStarted.forEach(r => addIdx(r.name, r.team, y, 'Best Single-Game (Started)', `${num(r.points,1)} pts`));
+    s.topGameBenched.forEach(r => addIdx(r.name, r.team, y, 'Best Single-Game (Benched)', `${num(r.points,1)} pts`));
+    positions.forEach(([label,key]) => {
+      s[key].forEach(r => addIdx(r.name, r.team, y, `Top ${label}`, `${num(r.average,2)} ppg`));
+    });
+    s.allPro1st.forEach(p => addIdx(p.player, p.team, y, `All-Pro 1st Team (${p.position})`, `${num(p.ppg,2)} ppg`));
+    s.allPro2nd.forEach(p => addIdx(p.player, p.team, y, `All-Pro 2nd Team (${p.position})`, `${num(p.ppg,2)} ppg`));
+  });
+  playerIndex.sort((a,b) => a.name.localeCompare(b.name) || b.year - a.year);
+  const indexRows = playerIndex.map(r => `
+    <tr data-name="${esc(r.name.toLowerCase())}"><td class="name">${esc(r.name)}</td><td class="mono">${r.year}</td><td class="name">${chip(r.team)}</td><td>${esc(r.context)}</td><td class="mono num">${r.stat}</td></tr>
+  `).join('');
+  const indexCard = `
+    <div class="paper">
+      <h3>Full Player Index</h3>
+      <input type="text" id="player-search" class="player-search-input" placeholder="Search players..." oninput="filterPlayerIndex()">
+      <table class="stat" id="player-index-table"><thead><tr><th>Player</th><th>Year</th><th>Mgr</th><th>Context</th><th class="num">Stat</th></tr></thead><tbody>${indexRows}</tbody></table>
+    </div>`;
+
+  document.getElementById('view-players').innerHTML = `
+    <div class="wrap-narrow">
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">The individual stat sheet</span><h2>Player Records</h2></div>
+        <p class="block-note">Every player-level record the league has kept, pooled across all 3 seasons.</p></div>
+        <div class="stack">${nodCard}${draftClassCard}</div>
+      </section>
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Per-game average, not total — fair across seasons</span><h2>Best Seasons by Position</h2></div></div>
+        <div class="grid grid-3">${posCards}</div>
+      </section>
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Single-week explosions</span><h2>Boom Games</h2></div></div>
+        <div class="stack">${boomCard}${repeatBoomerCard}</div>
+      </section>
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Draft night regrets and heists</span><h2>Draft Bust &amp; Steal</h2></div></div>
+        <div class="stack">${draftCard}</div>
+      </section>
+      <section class="block">
+        <div class="block-head"><div><span class="eyebrow">Look anyone up</span><h2>Player Index</h2></div></div>
+        <div class="stack">${indexCard}</div>
+      </section>
+    </div>
+  `;
+}
+/* ---------------- INIT ---------------- */
+function init(){
+  initNav();
+  renderHome();
+  initYearTabs();
+  renderAllTime();
+  renderShame();
+  renderManagers();
+  renderPlayers();
+  showView('home');
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
